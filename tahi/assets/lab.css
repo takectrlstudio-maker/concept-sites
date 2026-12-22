@@ -1,0 +1,31 @@
+/* CTRL STUDIO concept "lab" effects: styles for lab.js. Pair with studio-memory/motion-library.md. */
+canvas[data-gl]{display:block;width:100%;height:100%}
+[data-ring]{position:relative;transform-style:preserve-3d;touch-action:pan-y;cursor:grab}
+[data-ring]:active{cursor:grabbing}
+[data-ring]>*{position:absolute;left:0;top:0;backface-visibility:hidden;transition:filter .5s,opacity .5s}
+[data-ring]>*:not(.front){filter:saturate(.6) brightness(.8)}
+[data-stack]>*{position:sticky;top:calc(90px + var(--i,0) * 18px);transform-origin:50% 0;scale:calc(1 - var(--k,0) * .06);filter:brightness(calc(1 - var(--k,0) * .18))}
+[data-drop]{position:relative;overflow:hidden;touch-action:pan-y}
+[data-drop]>*{position:absolute;left:0;top:0;cursor:grab;user-select:none;will-change:transform;touch-action:none}
+[data-drop]>.held{cursor:grabbing;z-index:5;filter:drop-shadow(0 18px 22px rgba(0,0,0,.25))}
+[data-imgtrail]{position:relative}
+.lab-trail{position:absolute;width:150px;height:190px;object-fit:cover;pointer-events:none;translate:-50% -50%;rotate:var(--r);z-index:4;animation:labTr 1.1s cubic-bezier(.2,.8,.2,1) forwards;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+@keyframes labTr{0%{scale:.4;opacity:0}15%{scale:1;opacity:1}70%{opacity:1}100%{scale:.85;opacity:0;translate:-50% -30%}}
+.lab-ch{display:inline-block;white-space:pre;transition:translate .35s cubic-bezier(.2,.9,.3,1.3),rotate .35s}
+[data-flap]{display:inline-flex;gap:3px;perspective:400px}
+.lab-flap{display:inline-grid;place-items:center;min-width:.82em;height:1.25em;background:linear-gradient(#1d1d1d 49%,#000 50%,#161616 51%);color:#FFD34D;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-weight:700;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
+.lab-flap.flip{animation:labFl .07s linear}
+@keyframes labFl{50%{transform:rotateX(-80deg)}}
+canvas[data-scratch]{position:absolute;inset:0;width:100%;height:100%;z-index:2;border-radius:inherit;cursor:crosshair;touch-action:none;transition:opacity .6s}
+canvas[data-scratch].gone{opacity:0;pointer-events:none}
+[data-compare]{position:relative;overflow:hidden;--c:50%}
+[data-compare] img{display:block;width:100%;height:100%;object-fit:cover}
+[data-compare] img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--c))}
+/* the divider is painted with a gradient (not moved with left) so sliding it is not a layout shift */
+[data-compare]:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(var(--c) - 1px),#fff calc(var(--c) - 1px),#fff calc(var(--c) + 1px),transparent calc(var(--c) + 1px)),linear-gradient(90deg,transparent calc(var(--c) - 10px),rgba(0,0,0,.14) var(--c),transparent calc(var(--c) + 10px))}
+[data-compare] input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:2}
+[data-goo]{position:absolute;inset:0;filter:url(#lab-goo);pointer-events:none;overflow:hidden}
+.lab-blob{position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;background:var(--goo,#7CC6FF);scale:var(--s)}
+[data-orbit]{position:relative}
+[data-orbit]>*{position:absolute;left:50%;top:50%;will-change:transform}
+@media (prefers-reduced-motion:reduce){[data-stack]>*{scale:1;filter:none}}

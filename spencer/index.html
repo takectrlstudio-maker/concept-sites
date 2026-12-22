@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SPENCER · Coachbuilt to one owner's spec</title>
+<meta name="description" content="SPENCER, a coachbuilder concept: twenty-four cars a year, each finished by hand to one owner's spec. See recent commissions, the atelier, and configure your own build.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preload" as="image" href="assets/vanta/car-onyx-0-1920.webp" fetchpriority="high" media="(min-width:701px)">
+<link rel="preload" as="image" href="assets/vanta/car-onyx-0-960.webp" fetchpriority="high" media="(max-width:700px)">
+<style>
+/* SPENCER · the atelier. A quiet coachbuilder site: dark showroom, paper spec sheet, one car shown big.
+   Colour comes only from the paint; red only in the R, the calipers and the Crimson paint.
+   Script: tools/vanta/src/*.ts -> assets/demo/vanta.js (npm run vanta). */
+:root{--night:#0b0b0c;--coal:#141415;--bone:#ebe7e0;--paper:#f0ece8;--ink:#121213;--stone:#8f8a82;--mut:rgba(235,231,224,.56);
+  --line:rgba(235,231,224,.13);--pline:#d6d0c6;--cr:#9e1b1f;--side:56px;--cdb:88px;
+  --disp:Archivo,'Arial',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--bone);font:400 16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+h1,h2,h3,p{margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1440px;margin:0 auto;padding:0 var(--side)}
+.k{font:400 11.5px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.d{font-family:var(--disp);font-stretch:125%;text-transform:uppercase;letter-spacing:-.005em;font-weight:200;line-height:1.02}
+.d b{font-weight:500}
+.cap{font:500 12px/1 Inter;letter-spacing:.18em;text-transform:uppercase}
+section[id]{scroll-margin-top:72px}
+
+/* buttons: a bone block whose arrow slides out and back; text links draw a hairline */
+.btn{display:inline-flex;align-items:center;gap:22px;height:56px;padding:0 28px;background:var(--bone);color:var(--night);text-decoration:none;position:relative;overflow:hidden;transition:background .3s}
+.btn .ar{display:inline-block;position:relative;width:16px;height:12px;overflow:hidden}
+.btn .ar i{position:absolute;inset:0;font-style:normal;line-height:12px;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.btn .ar i+i{transform:translateX(-120%)}
+.btn:hover .ar i:first-child{transform:translateX(120%)}.btn:hover .ar i+i{transform:none}
+.btn:hover{background:#fff}
+.btn.dk{background:var(--ink);color:var(--paper)}.btn.dk:hover{background:#000}
+.lnk{text-decoration:none;padding:6px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s cubic-bezier(.7,0,.2,1)}
+.lnk.ul{background-size:100% 1px;opacity:.9}
+.lnk:hover,.lnk:focus-visible{background-size:100% 1px}
+.lnk.ul:hover{animation:redraw .8s cubic-bezier(.7,0,.2,1)}
+@keyframes redraw{0%{background-size:100% 1px;background-position:100% 100%}49%{background-size:0 1px;background-position:100% 100%}50%{background-size:0 1px;background-position:0 100%}100%{background-size:100% 1px;background-position:0 100%}}
+
+/* header */
+#hd{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .4s}
+#hd .in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:80px;border-bottom:1px solid var(--line);transition:height .4s}
+#hd.solid{background:rgba(11,11,12,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#hd.solid .in{height:66px}
+.nav{display:flex;gap:34px}
+.nav a{color:var(--mut);text-decoration:none;transition:color .3s}.nav a:hover,.nav a.on{color:var(--bone)}
+.logo{font:500 21px/1 var(--disp);font-stretch:125%;letter-spacing:.42em;text-decoration:none;padding-left:.42em;white-space:nowrap}
+.logo i{font-style:normal;color:var(--cr)}
+.hr{justify-self:end;display:flex;gap:28px;align-items:center}
+.hr .k{white-space:nowrap}
+.menu{display:none;width:44px;height:44px;margin-left:-12px;place-items:center}
+.menu i{display:block;width:22px;height:8px;border-top:1px solid;border-bottom:1px solid}
+#mp{position:fixed;inset:0;z-index:49;background:var(--night);padding:110px var(--side) 40px;display:flex;flex-direction:column;gap:6px}
+#mp[hidden]{display:none}
+#mp a{font:200 34px/1.4 var(--disp);font-stretch:125%;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--line);padding:10px 0}
+
+/* hero: one car on a dark floor, a single light pass along the paint */
+.hero{position:relative;height:100vh;height:clamp(640px,100svh,1040px);overflow:hidden;background:radial-gradient(70% 55% at 62% 70%,#1e1d1c 0,var(--night) 70%)}
+.hero .tx{position:absolute;left:0;right:0;top:clamp(120px,17vh,170px);z-index:2}
+.hero h1{font-size:clamp(46px,min(6.2vw,9.4vh),96px);margin-top:18px}
+.hero .sub{max-width:470px;margin-top:clamp(18px,3.4vh,34px);font-size:18px;color:#bdb8b0}
+.hero .cta{display:flex;gap:32px;align-items:center;margin-top:clamp(22px,4vh,40px)}
+.stagecar{position:absolute;right:max(var(--side),calc((100vw - 1440px)/2 + var(--side)));bottom:calc(var(--cdb) + 84px);width:min(50vw,880px);height:calc(min(50vw,880px) * .2854)}
+.stagecar:before{content:"";position:absolute;inset:-60% -12% -30%;background:radial-gradient(50% 50% at 50% 58%,rgba(235,231,224,.15),transparent 72%);pointer-events:none}
+.stagecar:after{content:"";position:absolute;left:5%;right:5%;bottom:-7%;height:18%;background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,.35) 60%,transparent);pointer-events:none;z-index:0}
+.stagecar img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;transition:opacity .9s ease}
+.stagecar img.out{opacity:0}
+.pass{position:absolute;inset:0;mix-blend-mode:overlay;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:linear-gradient(100deg,transparent 0 38%,rgba(255,255,255,.55) 49%,rgba(255,255,255,.12) 53%,transparent 62%) no-repeat;background-size:220% 100%;background-position:120% 0;opacity:0}
+.pass.go{animation:pass 2.6s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes pass{0%{background-position:130% 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{background-position:-30% 0;opacity:0}}
+.hfoot{position:absolute;left:0;right:0;bottom:calc(var(--cdb) + 10px)}
+.hfoot .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.hfoot b{color:var(--bone);font-weight:400}
+.dots{display:flex;gap:4px;align-items:center}
+.dots button{width:30px;height:30px;display:grid;place-items:center;border-radius:50%}
+.dots button i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(235,231,224,.3);transition:transform .3s}
+.dots button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--night),0 0 0 4px var(--bone)}
+.dots button:hover i{transform:scale(1.15)}
+
+/* shared section heads */
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:56px}
+.sh h2{font-size:clamp(38px,4.4vw,64px);margin-top:14px}
+.sh p{max-width:420px;color:#bdb8b0}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .9s ease,transform .9s ease}
+.rv.in{opacity:1;transform:none}
+
+/* builds */
+#builds{padding:150px 0 140px;border-top:1px solid var(--line)}
+.strip{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:4px}
+.strip::-webkit-scrollbar{display:none}
+.strip .bc{flex:0 0 calc((100% - 48px) / 3);scroll-snap-align:start}
+.snav{display:flex;gap:10px;margin-top:22px}
+.strip:focus-visible{outline:1px solid var(--line);outline-offset:8px}
+.snav button{width:46px;height:46px;border:1px solid var(--line);background:none;color:inherit;font-size:18px;cursor:pointer;transition:border-color .3s,opacity .3s}
+.snav button:hover{border-color:currentColor}.snav button:disabled{opacity:.3;cursor:default}
+.bc .mod{font:500 11px/1 var(--mono,monospace);letter-spacing:.2em;text-transform:uppercase;color:#8d877e;margin-top:8px}
+.bc{border-top:1px solid var(--line);padding-top:20px}
+.bc .ph{aspect-ratio:16/10;background:#000;overflow:hidden;position:relative}
+.bc .ph img{position:absolute;left:50%;top:50%;width:104%;height:auto;max-width:none;transform:translate(-50%,-50%);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.bc:hover .ph img{transform:translate(-50%,-50%) scale(1.03)}
+.bc .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:18px}
+.bc h3{font:300 22px/1.2 var(--disp);font-stretch:125%;text-transform:uppercase}
+.bc p{color:var(--mut);font-size:14.5px;margin-top:6px}
+
+/* atelier */
+#atelier{background:var(--coal);padding:150px 0}
+.at{display:grid;grid-template-columns:1.1fr 1fr;gap:72px;align-items:center}
+.at .ph{aspect-ratio:16/11;overflow:hidden;position:relative}
+.at .ph img{width:100%;height:100%;object-fit:cover}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:36px 0 34px}
+.nums div{padding:22px 0}
+.nums b{display:block;font:200 46px/1 var(--disp);font-stretch:125%}
+.nums span{display:block;margin-top:10px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;display:grid;grid-template-columns:56px 1fr;gap:10px;padding:16px 0;border-bottom:1px solid var(--line);color:#bdb8b0}
+.steps li b{display:block;color:var(--bone);font-weight:500}
+.steps li:before{counter-increment:s;content:"0" counter(s);font:400 12px/1.9 var(--mono);letter-spacing:.14em;color:var(--mut)}
+.steps li:after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--bone);transition:width 1.2s cubic-bezier(.7,0,.2,1)}
+.steps.in li:after{width:100%}
+.steps.in li:nth-child(2):after{transition-delay:.15s}.steps.in li:nth-child(3):after{transition-delay:.3s}.steps.in li:nth-child(4):after{transition-delay:.45s}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+
+/* configurator: the paper spec sheet */
+#configure{background:var(--paper);color:var(--ink)}
+#configure .k{color:var(--stone)}
+.cfg{display:grid;grid-template-columns:1fr 520px}
+.st{position:relative;border-right:1px solid var(--pline)}
+.st .stk{position:sticky;top:66px;height:calc(100vh - 66px);min-height:620px;max-height:1000px;display:flex;flex-direction:column;padding:44px var(--side) calc(var(--cdb) + 4px)}
+.st h2{font-size:clamp(36px,min(3.8vw,6.6vh),58px);margin-top:14px}
+.frame{position:relative;flex:1;margin:18px 0 20px;overflow:hidden;transition:background .6s;min-height:240px}
+.frame.dark{background:var(--night)}
+.frame .ly{position:absolute;inset:0;display:grid;place-items:center}
+.frame .ly.idle{opacity:0}
+.frame .ly img:not([src]),.stagecar img:not([src]){display:none}
+.frame .ly img{max-width:100%;max-height:100%}
+.frame .ly.side img{width:94%;object-fit:contain;padding-bottom:4%;background:radial-gradient(46% 7% at 50% 87.5%,rgba(0,0,0,.34),transparent) no-repeat}
+.frame .ly.rim img{width:min(58%,440px);height:auto;max-height:80%;object-fit:contain;padding-bottom:7%;background:radial-gradient(38% 6% at 50% 95%,rgba(0,0,0,.28),transparent) no-repeat}
+.frame .ly.cab img{width:100%;height:100%;object-fit:cover}
+.frame .ly.wipe{clip-path:inset(0 100% 0 0)}
+.frame .ly.wipe.go{clip-path:inset(0 0 0 0);transition:clip-path .85s cubic-bezier(.7,0,.2,1)}
+.frame .ly.fade{opacity:0}.frame .ly.fade.go{opacity:1;transition:opacity .6s ease}
+.frame .ly.leave{opacity:0!important;transition:opacity .45s ease!important}
+.frame .err{position:absolute;inset:0;display:none;place-items:center;text-align:center;font-size:14px;color:var(--stone);z-index:3}
+.frame.bad .err{display:grid}
+.frame .tag{position:absolute;left:18px;bottom:14px;z-index:2}
+.frame.dark .tag{color:var(--mut)}
+.views{display:flex;gap:26px;flex-wrap:wrap}
+.views button{padding:8px 0;color:var(--stone)}
+.views button[aria-pressed=true]{color:var(--ink);background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat}
+.views button:hover{color:var(--ink)}
+.spec{padding:44px 48px calc(var(--cdb) + 8px);display:flex;flex-direction:column;min-height:calc(100vh - 66px)}
+.grp{border-top:1px solid var(--pline)}
+.grp>h3{margin:0;font:inherit}
+.gh{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;text-align:left}
+.gh .cap{color:var(--ink)}
+.gh .cur{color:var(--stone);font-size:14.5px;display:flex;gap:14px;align-items:baseline;text-align:right}
+.gh .cur:after{content:"";flex:none;width:8px;height:8px;border-right:1px solid;border-bottom:1px solid;transform:translateY(-3px) rotate(45deg);transition:transform .35s}
+.gh[aria-expanded=true] .cur:after{transform:translateY(1px) rotate(-135deg)}
+.ops{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.7,0,.2,1)}
+.ops>div{overflow:hidden;display:grid;gap:6px;align-content:start;min-height:0}
+.grp.open .ops{grid-template-rows:1fr}
+.grp.open .ops>div{padding-bottom:20px}
+.op{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:11px 14px;border:1px solid transparent;text-align:left;transition:border-color .3s,background .3s}
+.op:hover{border-color:var(--pline)}
+.op[aria-checked=true]{border-color:var(--ink);background:#f8f6f3}
+.op .sw{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 -7px 12px rgba(0,0,0,.28),inset 0 5px 7px rgba(255,255,255,.22);overflow:hidden;background:#222}
+.op .sw img{width:100%;height:100%;object-fit:cover}
+.op .sw.n{display:grid;place-items:center;box-shadow:none;background:none;border:1px solid var(--pline);font:400 11px var(--mono);color:var(--ink)}
+.op .nm{font-size:15.5px;line-height:1.3}
+.op .nm small{display:block;font:400 11px/1.6 var(--mono);letter-spacing:.12em;color:var(--stone);text-transform:uppercase}
+.op .pr{font:400 13px var(--mono);color:var(--stone);white-space:nowrap}
+.tot{margin-top:auto;padding:20px 0 14px;border-top:1px solid var(--ink);background:var(--paper)}
+.tot .row{display:flex;justify-content:space-between;align-items:baseline}
+.price{font:300 40px/1 var(--disp);font-stretch:125%}
+.od-d{display:inline-block;height:1em;overflow:hidden}
+.od-c{display:flex;flex-direction:column}
+.od-c i{font-style:normal;height:1em;line-height:1}
+.od-s{display:inline-block}
+.tot .btn{width:100%;justify-content:space-between;margin-top:18px}
+.tot .perf{margin-top:12px;color:var(--stone);font-size:13.5px}
+
+/* request */
+#request{background:var(--paper);color:var(--ink);padding:140px 0 150px;border-top:1px solid var(--pline)}
+#request .k{color:var(--stone)}
+.rq{display:grid;grid-template-columns:1fr 1fr;gap:96px}
+.rq h2{font-size:clamp(38px,4.4vw,64px);margin-top:14px}
+.sum{list-style:none;margin:34px 0 0;padding:0;border-top:1px solid var(--ink)}
+.sum li{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--pline);font-size:15.5px}
+.sum li span:last-child{font:400 13.5px var(--mono);color:var(--stone);white-space:nowrap}
+.sum li.t{font-weight:600;border-bottom:0}.sum li.t span:last-child{font:300 26px var(--disp);font-stretch:125%;color:var(--ink)}
+form{display:grid;gap:22px;align-content:start}
+.f{display:grid;gap:8px}
+.f label{font:500 12px Inter;letter-spacing:.16em;text-transform:uppercase}
+.f input,.f textarea{font:400 17px Inter;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--pline);padding:10px 0;border-radius:0;transition:border-color .3s;width:100%;-webkit-appearance:none;appearance:none}
+.f input:focus,.f textarea:focus{outline:0;border-bottom-color:var(--ink)}
+.f textarea{resize:vertical;min-height:84px}
+.f .er{font-size:13.5px;color:#a3241f}
+.f .er:empty{display:none}
+.f [aria-invalid=true]{border-bottom-color:#a3241f}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+form .btn{justify-self:start;margin-top:4px}
+form .btn[disabled]{opacity:.6;pointer-events:none}
+#fmsg{font-size:14.5px;color:var(--stone)}
+#fmsg:empty{display:none}
+#fmsg.bad{color:#a3241f}
+.ok{border-top:1px solid var(--ink);padding-top:28px}
+.ok h3{font:200 44px/1.05 var(--disp);font-stretch:125%;text-transform:uppercase}
+.ok p{margin-top:16px;color:#4a4744;max-width:440px}
+.ok button{margin-top:22px}
+
+/* visit + footer */
+#visit{padding:150px 0 120px}
+.vs{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:56px;border-top:1px solid var(--line);padding-top:40px;margin-top:48px}
+.vs p{color:#bdb8b0}.vs b{color:var(--bone);font-weight:500;display:block;margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:40px 0 calc(var(--cdb) + 40px)}
+footer .wrap{display:flex;justify-content:space-between;gap:30px;align-items:center;flex-wrap:wrap}
+footer p{font-size:13px;color:var(--mut);max-width:640px}
+
+/* tablets and phones */
+@media (max-width:1180px){.cfg{grid-template-columns:1fr 440px}.spec{padding-left:32px;padding-right:32px}.nav{gap:24px}.hr .k{display:none}}
+@media (max-width:980px){
+  :root{--side:32px}
+  .nav{display:none}.menu{display:grid}
+  .strip .bc{flex-basis:calc((100% - 24px) / 2)}
+  .at{grid-template-columns:1fr;gap:48px}
+  .cfg{grid-template-columns:minmax(0,1fr)}.st{border-right:0;border-bottom:1px solid var(--pline)}
+  .st .stk{position:relative;top:0;height:auto;min-height:0;max-height:none;padding-bottom:28px}.frame{flex:none;aspect-ratio:16/10}
+  .spec{min-height:0}
+  .rq{grid-template-columns:1fr;gap:56px}.vs{grid-template-columns:1fr 1fr}
+  .stagecar{width:min(78vw,760px);height:calc(min(78vw,760px) * .2854);right:auto;left:50%;transform:translateX(-50%)}
+}
+@media (max-width:640px){
+  :root{--side:22px}
+  .hr .lnk{display:none}.hr{min-width:32px}
+  .logo{font-size:16px;letter-spacing:.36em}
+  .hero .sub{font-size:16px}.hero .cta{flex-direction:column;align-items:stretch;gap:16px}.hero .cta .btn{justify-content:space-between}.hero .cta .lnk{align-self:flex-start}
+  .hero{height:auto;display:flex;flex-direction:column;padding:104px 0 44px}
+  .hero .tx{position:relative;top:0;order:1}.hero h1{font-size:44px}
+  .stagecar{position:relative;order:2;right:auto;left:auto;bottom:auto;transform:none;width:calc(100% - 2 * var(--side));height:auto;aspect-ratio:1920/548;margin:40px auto 26px}
+  .hfoot{position:relative;order:3;bottom:auto;margin-top:6px}
+  .price{font-size:31px}
+  .hfoot .sp{display:none}
+  .sh{flex-direction:column;align-items:flex-start;gap:16px;margin-bottom:36px}.sh h2,.d.h2{font-size:34px}
+  #builds,#atelier,#request,#visit{padding:96px 0}
+  .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 calc(-1 * var(--side));padding:0 var(--side);scroll-padding-inline:var(--side);scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .strip .bc{flex:0 0 84%}
+  .snav{display:none}
+  .nums b{font-size:32px}
+  .st .stk{padding:36px var(--side) 22px}.spec{padding:24px var(--side) calc(var(--cdb) + 16px)}
+  .op{padding:11px 10px}.two{grid-template-columns:1fr}.vs{grid-template-columns:1fr;gap:28px}
+}
+@media (max-height:600px) and (min-width:641px){.hero .sub{display:none}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+<link rel="stylesheet" href="assets/fonts/spencer/fonts.css">
+</head>
+<body>
+<a class="vh" href="#main">Skip to content</a>
+<header id="hd"><div class="wrap in">
+  <div style="display:flex;align-items:center"><button class="menu" aria-expanded="false" aria-controls="mp" aria-label="Menu"><i></i></button>
+  <nav class="nav cap" aria-label="Main"><a href="#builds">Builds</a><a href="#atelier">Atelier</a><a href="#configure">Configure</a><a href="#visit">Visit</a></nav></div>
+  <a class="logo" href="#top" aria-label="SPENCER, back to top">SPENCER</a>
+  <div class="hr"><span class="k">Build N° 0427</span><a class="lnk ul cap" href="#configure">Begin a build</a></div>
+</div></header>
+<nav id="mp" hidden aria-label="Menu"><a href="#builds">Builds</a><a href="#atelier">Atelier</a><a href="#configure">Configure</a><a href="#request">Request</a><a href="#visit">Visit</a></nav>
+
+<main id="main">
+<section class="hero" id="top" aria-label="SPENCER">
+  <div class="stagecar" id="hcar">
+    <img id="hc0" src="assets/vanta/car-onyx-0-1920.webp" srcset="assets/vanta/car-onyx-0-960.webp 960w, assets/vanta/car-onyx-0-1920.webp 1920w" sizes="(max-width:640px) 100vw, (max-width:980px) 78vw, 50vw" alt="The SPENCER coupe from the side, in Onyx paint" fetchpriority="high">
+    <img id="hc1" class="out" alt="" aria-hidden="true">
+    <div class="pass" id="pass"></div>
+  </div>
+  <div class="tx"><div class="wrap">
+    <p class="k">Coachbuilder · twenty-four cars a year</p>
+    <h1 class="d">Built once.<br><b>Built for you.</b></h1>
+    <p class="sub">Every SPENCER is finished by hand to one owner's spec: the paint, the wheels, the cabin and the tune. Begin with the paint and we'll take it from there.</p>
+    <div class="cta"><a class="btn cap" href="#configure">Begin your build <span class="ar" aria-hidden="true"><i>→</i><i>→</i></span></a><a class="lnk ul cap" href="#atelier">See the atelier</a></div>
+  </div></div>
+  <div class="hfoot"><div class="wrap">
+    <div class="dots" role="group" aria-label="Paint shown"><span class="k" style="margin-right:10px">Shown in <b id="hpn">Onyx</b></span></div>
+    <span class="k sp">0–100 <b>3.1 s</b> · <b>612 hp</b> · <b>1,410 kg</b></span>
+    <span class="k">From <b>$189,000</b></span>
+  </div></div>
+</section>
+
+<section id="builds">
+  <div class="wrap">
+    <div class="sh rv"><div><p class="k">Recent commissions</p><h2 class="d">Eleven cars.<br><b>Eleven owners.</b></h2></div><div class="shr"><p>GT, Sportback, Spider and Coupé SUV: each one starts the same and leaves different. A few from this year's twenty-four.</p><div class="snav"><button type="button" id="sprev" aria-label="Previous commissions">&larr;</button><button type="button" id="snext" aria-label="More commissions">&rarr;</button></div></div></div>
+    <div class="strip" id="strip" tabindex="0" aria-label="Recent commissions, scroll sideways">
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-0-800.webp" srcset="assets/vanta/com-0-800.webp 800w, assets/vanta/com-0-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER GT in copper metallic" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0431 · Copper</h3><span class="k">London</span></div><p class="mod">GT</p><p>Copper metallic over aero wheels, Tan Alcantara cabin. 1,220 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-1-800.webp" srcset="assets/vanta/com-1-800.webp 800w, assets/vanta/com-1-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER GT in gloss black" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0429 · Onyx</h3><span class="k">Monaco</span></div><p class="mod">GT</p><p>Onyx on onyx: blacked-out aero wheels and Quilted Nappa. 1,180 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-2-800.webp" srcset="assets/vanta/com-2-800.webp 800w, assets/vanta/com-2-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER GT in pearl white" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0426 · Pearl</h3><span class="k">Copenhagen</span></div><p class="mod">GT</p><p>Pearl white, smoked aero wheels, Ivory Nappa cabin. 1,240 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-3-800.webp" srcset="assets/vanta/com-3-800.webp 800w, assets/vanta/com-3-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER Sportback in ivory with red calipers" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0423 · Ivory</h3><span class="k">Milan</span></div><p class="mod">Sportback</p><p>Ivory paint, forged graphite wheels, red calipers. 1,150 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-4-800.webp" srcset="assets/vanta/com-4-800.webp 800w, assets/vanta/com-4-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER Sportback in graphite grey" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0419 · Graphite</h3><span class="k">Munich</span></div><p class="mod">Sportback</p><p>Satin graphite, forged black wheels, Leather Sport seats. 1,130 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-5-800.webp" srcset="assets/vanta/com-5-800.webp 800w, assets/vanta/com-5-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER Sportback in midnight blue" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0414 · Midnight</h3><span class="k">New York</span></div><p class="mod">Sportback</p><p>Midnight Blue, black forged wheels, Charcoal Wool cabin. 1,160 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-6-800.webp" srcset="assets/vanta/com-6-800.webp 800w, assets/vanta/com-6-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER Spider roadster in cream with tan seats" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0410 · Cream</h3><span class="k">Lake Como</span></div><p class="mod">Spider</p><p>Cream with a tan cabin and a black soft top. 1,090 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-7-800.webp" srcset="assets/vanta/com-7-800.webp 800w, assets/vanta/com-7-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER Spider roadster in crimson" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0406 · Crimson</h3><span class="k">Los Angeles</span></div><p class="mod">Spider</p><p>Three-coat Crimson, black buckets, open-top tune. 1,110 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-8-800.webp" srcset="assets/vanta/com-8-800.webp 800w, assets/vanta/com-8-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER Coupé SUV in crimson" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0402 · Crimson</h3><span class="k">Dubai</span></div><p class="mod">Coupé SUV</p><p>Crimson metallic, 23 in forged wheels, Quilted Nappa. 1,270 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-9-800.webp" srcset="assets/vanta/com-9-800.webp 800w, assets/vanta/com-9-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER Coupé SUV in ivory" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0397 · Ivory</h3><span class="k">Zürich</span></div><p class="mod">Coupé SUV</p><p>Ivory, gloss black trim, red calipers, Ivory Nappa. 1,250 hours.</p></article>
+      <article class="bc"><div class="ph"><img src="assets/vanta/com-10-800.webp" srcset="assets/vanta/com-10-800.webp 800w, assets/vanta/com-10-1536.webp 1536w" sizes="(max-width:640px) 84vw, (max-width:980px) 46vw, 31vw" alt="A SPENCER Coupé SUV in graphite grey" loading="lazy" width="800" height="450"></div><div class="row"><h3>N° 0391 · Graphite</h3><span class="k">Tokyo</span></div><p class="mod">Coupé SUV</p><p>Graphite, black forged wheels, Leather Sport cabin. 1,230 hours.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="atelier">
+  <div class="wrap at">
+    <div class="ph rv"><img src="assets/vanta/int-3-1280.webp" alt="A SPENCER cabin in ivory Nappa with open-pore ash" loading="lazy"></div>
+    <div>
+      <p class="k rv">The atelier</p>
+      <h2 class="d rv" style="font-size:clamp(38px,4.4vw,64px);margin-top:14px">Slow, <b>on purpose.</b></h2>
+      <div class="nums rv"><div><b>1,200</b><span class="k">hours a car</span></div><div><b>24</b><span class="k">cars a year</span></div><div><b>11</b><span class="k">people</span></div></div>
+      <ol class="steps" id="steps">
+        <li><span><b>Consult</b>We meet, in the atelier or by video. You tell us how you'll drive it.</span></li>
+        <li><span><b>Design</b>Paint, wheels, cabin and tune, drawn up and priced in writing.</span></li>
+        <li><span><b>Coachwork</b>Bodywork, paint and trim by hand. Photos at every stage.</span></li>
+        <li><span><b>Handover</b>We deliver it ourselves and drive the first miles with you.</span></li>
+      </ol>
+      <p class="note">Sample figures for a concept site.</p>
+    </div>
+  </div>
+</section>
+
+<section id="configure" aria-labelledby="cfgh">
+  <div class="cfg">
+    <div class="st"><div class="stk">
+      <p class="k">Configure · Build N° 0427</p>
+      <h2 class="d" id="cfgh"><span id="sgrp">Paint</span><br><b id="sname">Onyx</b></h2>
+      <div class="frame" id="frame">
+        <div class="ly side" id="ly0"><img alt=""></div>
+        <div class="ly side" id="ly1"><img alt=""></div>
+        <span class="k tag" id="ftag">Side · Street tune</span>
+        <div class="err"><div>Photo didn't load.<br><button class="lnk ul cap" id="retry" style="margin-top:12px">Try again</button></div></div>
+      </div>
+      <div class="views cap" role="group" aria-label="View"><button data-v="side" aria-pressed="true">Side</button><button data-v="rim" aria-pressed="false">Wheel</button><button data-v="cab" aria-pressed="false">Cabin</button></div>
+    </div></div>
+    <div class="spec">
+      <div id="groups"></div>
+      <div class="tot">
+        <div class="row"><span class="k">Your build</span><span class="price" id="price" aria-live="polite">$193,800</span></div>
+        <p class="perf" id="perf">0–100 in 3.1 s · 612 hp · 1,410 kg</p>
+        <a class="btn dk cap" href="#request">Request this build <span class="ar" aria-hidden="true"><i>→</i><i>→</i></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="request" aria-labelledby="rqh">
+  <div class="wrap rq">
+    <div>
+      <p class="k">Your build · N° 0427</p>
+      <h2 class="d" id="rqh">Let's talk<br><b>it through.</b></h2>
+      <ul class="sum" id="sum"></ul>
+    </div>
+    <div id="fwrap">
+      <form id="rf" novalidate>
+        <p style="color:#4a4744;max-width:460px">Send us your build and a day that suits you. A builder, not a salesperson, will call to talk it through. Nothing is charged.</p>
+        <div class="two">
+          <div class="f"><label for="fn">Name</label><input id="fn" name="name" autocomplete="name" aria-describedby="fn-e"><span class="er" id="fn-e"></span></div>
+          <div class="f"><label for="fe">Email</label><input id="fe" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="fe-e"><span class="er" id="fe-e"></span></div>
+        </div>
+        <div class="f"><label for="fd">Preferred day for a call</label><input id="fd" name="day" type="date" aria-describedby="fd-e"><span class="er" id="fd-e"></span></div>
+        <div class="f"><label for="fx">Anything we should know (optional)</label><textarea id="fx" name="note" rows="3"></textarea></div>
+        <p id="fmsg" role="status"></p>
+        <button class="btn dk cap" type="submit">Send my build <span class="ar" aria-hidden="true"><i>→</i><i>→</i></span></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="wrap">
+    <div class="sh rv" style="margin-bottom:0"><div><p class="k">Visit</p><h2 class="d">By <b>appointment.</b></h2></div><p>Come and see a car in progress, sit in the cabins and hold the paint panels in daylight.</p></div>
+    <div class="vs rv">
+      <p><b>The atelier</b>Hangar 4, Aviation Row<br>Van Nuys, California</p>
+      <p><b>Hours</b>Monday to Friday, 9 to 6<br>Saturdays by arrangement</p>
+      <p><b>Talk to a builder</b><a class="lnk ul" href="#request">Request a consultation</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><a class="logo" href="#top">SPENCER</a><p>Concept · SPENCER is a fictional coachbuilder; prices, figures, cities and owners are samples. Car images made for this concept. Site concept by CTRL STUDIO.</p></div></footer>
+<script type="module" src="assets/vanta.js"></script>
+</body>
+</html>

@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soléa Solar · Rooftop solar in Phoenix, AZ (concept)</title>
+<meta name="description" content="A solar company website concept by CTRL STUDIO for a fictional Phoenix installer: the page follows the real sun over Phoenix, right now.">
+<meta name="theme-color" content="#F3EEE5">
+<link rel="preload" as="image" imagesrcset="assets/araw-solar/field-640.webp 640w, assets/araw-solar/field.webp 1200w, assets/araw-solar/field-1600.webp 1600w, assets/araw-solar/field-2400.webp 2400w" imagesizes="(max-width:760px) 100vw, 94vw">
+<link rel="preload" as="script" href="assets/solea.js" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much does a 6 kW solar system cost in Phoenix?", "acceptedAnswer": {"@type": "Answer", "text": "Usually $16,000 to $20,000 installed before incentives, or about $11,000 to $14,000 after the 30% federal tax credit. A battery adds $10,000 to $14,000. (Sample figures for the concept.)"}}, {"@type": "Question", "name": "How long until solar pays for itself in Arizona?", "acceptedAnswer": {"@type": "Answer", "text": "Most homes with a $150+ monthly bill break even in 6 to 9 years. Panels are warranted for 25 years."}}, {"@type": "Question", "name": "Does solar work during a power outage?", "acceptedAnswer": {"@type": "Answer", "text": "Only with a battery. Grid-tied systems switch off during an outage to keep line workers safe; a battery keeps your essentials running."}}, {"@type": "Question", "name": "Will panels work in 115\u00b0 summer heat?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Panels lose a little efficiency when they're very hot, but Phoenix summers have so many sun hours that July and August are still the biggest months of the year."}}, {"@type": "Question", "name": "Can I get financing?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. $0-down plans over 10 to 20 years, with payments usually lower than what you save."}}]}</script>
+<style>
+/* Soléa · the day strip. The first screen is a long photo of Phoenix panels with today's sun path running along its foot:
+   the sun sits where it really is right now, the number says how hard Phoenix panels are working, and you can
+   drag the sun through the day. Motion: GSAP on transform, opacity and clip-path (tools/solea/src/page/*.ts -> assets/demo/solea.js). */
+:root{--paper:#F3EEE5;--paper2:#EAE3D6;--ink:#1A1611;--mut:#7A7166;--line:rgba(26,22,17,.14);--sun:#F2631B;--glow:#FFC061;--night:#14161F;
+  --disp:'Familjen Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--side:clamp(16px,3.4vw,48px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none;background:var(--page,var(--paper));transition:background-color .9s;overflow-x:clip}
+body{margin:0;background:var(--page,var(--paper));transition:background-color .9s;color:var(--ink);font:400 16px/1.5 var(--disp);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.mono{font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- top bar ---- */
+.bar{position:relative;z-index:5;display:flex;align-items:center;gap:clamp(16px,2.6vw,40px);padding:22px var(--side)}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px var(--disp);letter-spacing:-.04em;text-decoration:none}
+/* the logo's sun sits on a little horizon and rises or sets with the real sun */
+.logo .lh{position:relative;width:26px;height:26px;overflow:hidden;border-bottom:2px solid var(--ink)}
+.logo .lh i{position:absolute;left:4px;width:18px;height:18px;border-radius:50%;background:var(--sun);bottom:calc(-18px + var(--lsun,.5) * 24px);transition:bottom 1.2s cubic-bezier(.2,.7,.2,1)}
+.bar nav{display:flex;gap:clamp(14px,2.2vw,30px);margin-right:auto;font-size:15px}
+.bar nav a{text-decoration:none;position:relative;padding:4px 0}
+.bar nav a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--sun);transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.bar nav a:hover::after{transform:scaleX(1);transform-origin:left}
+.live{display:flex;align-items:center;gap:8px;color:var(--mut)}
+.live b{color:var(--ink);font-weight:500}
+.live .pip{width:7px;height:7px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 0 rgba(242,99,27,.5);animation:pip 2.4s infinite}
+@keyframes pip{70%{box-shadow:0 0 0 8px rgba(242,99,27,0)}100%{box-shadow:0 0 0 0 rgba(242,99,27,0)}}
+.menu{display:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);position:relative}
+.menu i{position:absolute;left:14px;right:14px;height:1.5px;background:var(--ink);transition:transform .4s}.menu i:first-child{top:19px}.menu i:last-child{top:26px}
+
+/* ---- the sunrise button: ink pill, an orange dawn floods up from the bottom, the arrow sets and a sun rises in its place ---- */
+.cta{position:relative;display:inline-flex;align-items:center;gap:14px;height:56px;padding:0 8px 0 24px;border-radius:999px;background:var(--ink);color:var(--paper);
+  font:600 16px var(--disp);letter-spacing:-.01em;text-decoration:none;overflow:hidden;isolation:isolate;transition:transform .25s cubic-bezier(.3,.7,.3,1.4)}
+.cta::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 140% at 50% 120%,var(--glow) 0,var(--sun) 45%,#C2410C 100%);transform:translateY(102%);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.cta .orb{position:relative;width:40px;height:40px;border-radius:50%;background:var(--paper);overflow:hidden;flex:none}
+.cta .orb svg{position:absolute;inset:0;margin:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.cta .orb .ar{transform:translate(0,0)}
+.cta .orb .sn{transform:translateY(30px)}
+.cta:hover::before,.cta:focus-visible::before{transform:none}
+.cta:hover .orb .ar,.cta:focus-visible .orb .ar{transform:translate(18px,-18px)}
+.cta:hover .orb .sn,.cta:focus-visible .orb .sn{transform:none}
+.cta:active{transform:scale(.96)}
+.cta.sm{height:44px;padding:0 6px 0 18px;font-size:14.5px;gap:10px}.cta.sm .orb{width:32px;height:32px}
+.tl{font:500 15.5px var(--disp);text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:8px 2px;position:relative}
+.tl::after{content:'';position:absolute;left:0;right:22px;bottom:4px;height:1.5px;background:currentColor;transform-origin:left;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.tl:hover::after{transform:scaleX(0);transform-origin:right}
+.tl span{transition:transform .35s}.tl:hover span{transform:translateX(4px)}
+
+/* ---- the loading screen: the sun rises over a small horizon as the page's photos and fonts come in ---- */
+.ld{display:none;position:fixed;inset:0;z-index:2147483600;place-items:center;background:var(--paper);color:var(--ink)}
+.ldjs .ld,.ld.go{display:grid}
+.ldjs body{overflow:hidden}
+.ld .in{display:flex;flex-direction:column;align-items:center;gap:26px}
+.ld .wm{font:600 64px/1 var(--disp);letter-spacing:-.05em}
+.ld .hzn{--p:0;position:relative;width:min(340px,78vw);height:90px;clip-path:inset(-120px -120px 0 -120px);border-bottom:1.5px solid var(--ink)}
+.ld .hzn i{position:absolute;left:50%;width:70px;height:70px;margin-left:-35px;border-radius:50%;bottom:calc(-72px + var(--p) * 86px);background:radial-gradient(circle at 40% 38%,#FFE3A8 0,var(--glow) 30%,var(--sun) 100%);box-shadow:0 0 40px 8px rgba(255,150,60,.45)}
+.ld .row{display:flex;justify-content:space-between;gap:20px;width:min(340px,78vw);color:var(--mut)}.ld .row b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---- hero: the day strip ---- */
+.hero{position:relative;padding:clamp(14px,2vh,22px) var(--side) 0;min-height:calc(100svh - 150px);display:flex;flex-direction:column}
+/* the studio's concept bar and the Growth lens button sit at the foot of the screen: the lens waits until the hero has scrolled away */
+.inhero .lensb{opacity:0;visibility:hidden;transform:translateY(10px)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:clamp(24px,4vw,64px);align-items:stretch}
+.eyebrow{color:var(--mut);margin-bottom:clamp(16px,2.6vh,30px);display:flex;gap:10px;align-items:center}
+.eyebrow::before{content:'';width:22px;height:1.5px;background:var(--sun)}
+h1{margin:0;font-style:normal;font-weight:600;font-size:clamp(46px,7.4vw,124px);line-height:.9;font-family:var(--disp);letter-spacing:-.05em}
+h1 .ln{display:block;overflow:hidden;padding:0 .06em .24em;margin:0 -.06em -.24em}
+h1 .ln>span{display:inline-block}
+h1 .bl{display:inline-block;width:0;height:0}
+h1 em{font-style:normal;color:var(--sun)}
+/* the paragraph sits right above the buttons; the buttons' foot lines up with the headline's baseline (main.ts sets --bl) */
+.side{display:flex;flex-direction:column;justify-content:flex-end;gap:24px;padding-bottom:var(--bl,.3em)}
+.lede{width:0;min-width:100%;margin:0;font-size:clamp(16px,1.2vw,18px);color:#3d362e}
+.acts{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.cta,.ol{white-space:nowrap}
+/* the second button: an outline pill; the arrow slides on hover */
+.ol{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 24px;border-radius:999px;border:1.5px solid var(--ink);font:600 16px var(--disp);letter-spacing:-.01em;text-decoration:none;transition:background .3s,color .3s}
+.ol span{transition:transform .35s}.ol:hover{background:var(--ink);color:var(--paper)}.ol:hover span{transform:translateX(4px)}
+/* the strip: a long photo, the reading and today's sun path along its foot */
+.dial{position:relative;flex:1;min-height:clamp(230px,38vh,700px);margin:clamp(22px,3.4vh,40px) 0 0;border-radius:26px;overflow:hidden;color:#fff;isolation:isolate}
+.win{position:absolute;inset:0;background:linear-gradient(180deg,#5d9ee0,#a9cdee 70%,#5b6a3e);overflow:hidden;clip-path:inset(0 round 26px)}
+.win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;transition:opacity 1.2s}
+.win .pic-dusk{opacity:0;object-position:50% 30%}.win .pic-dusk:not(.on){display:none}
+.win::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,22,31,0) 38%,rgba(20,22,31,.45) 62%,rgba(20,22,31,.82));z-index:1}
+.win .tint{position:absolute;inset:0;background:linear-gradient(180deg,#0b1030 0%,#1b1f3a 60%,#3a2a3a 100%);mix-blend-mode:multiply;opacity:0;transition:opacity 1.2s}
+.strip{position:absolute;left:clamp(20px,2.4vw,34px);right:clamp(20px,2.4vw,34px);bottom:clamp(18px,2.4vw,28px);z-index:2}
+/* the reading: number, a thin rule, then what it means */
+.read{display:flex;align-items:flex-end;gap:22px;margin-bottom:20px}
+.pct{font-style:normal;font-weight:600;font-size:clamp(64px,6.4vw,108px);line-height:.8;font-family:var(--disp);letter-spacing:-.05em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline}
+.pct small{font-size:.42em;letter-spacing:0;margin-left:4px;color:var(--glow)}
+.read .k{border-left:1.5px solid rgba(255,255,255,.45);padding:2px 0 2px 20px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.read .k .mono{color:var(--glow)}
+.read .k b{font-style:normal;font-weight:500;font-size:clamp(17px,1.35vw,21px);line-height:1.25;font-family:var(--disp)}
+.back{margin-left:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);color:#fff;font:500 13px var(--disp);opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .3s,transform .3s,background .3s,color .3s}
+.back.on{opacity:1;pointer-events:auto;transform:none}
+.back:hover{background:#fff;color:var(--ink)}
+/* today's sun path: sunrise on the left, sunset on the right, a tick on every hour */
+.rail{position:relative;height:24px;touch-action:pan-y}
+.rail svg.path{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.path .track{stroke:rgba(255,255,255,.5);stroke-width:1.5}
+.path .done{stroke:var(--glow);stroke-width:2}
+.path .tick{stroke:rgba(255,255,255,.4);stroke-width:1.2}
+.sunk{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;touch-action:none;cursor:grab;z-index:3}
+.sunk:active{cursor:grabbing}
+.sunk i{position:absolute;inset:16px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#FFE3A8 0,var(--glow) 30%,var(--sun) 100%);box-shadow:0 0 0 6px rgba(255,192,97,.3),0 0 30px 6px rgba(255,150,60,.5);transition:transform .3s cubic-bezier(.3,.7,.3,1.5)}
+.sunk:hover i,.sunk:focus-visible i{transform:scale(1.18)}
+.sunk:focus-visible{outline:none}.sunk:focus-visible i{outline:2px solid #fff;outline-offset:6px}
+.sunk .tip{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--paper);color:var(--ink);padding:6px 10px;border-radius:6px;font:500 11px var(--mono);letter-spacing:.06em;opacity:0;transition:opacity .3s}
+.sunk:hover .tip,.sunk.drag .tip{opacity:1}
+.night .sunk i{background:radial-gradient(circle at 40% 38%,#fff 0,#dfe3f0 50%,#aab2c8 100%);box-shadow:0 0 0 6px rgba(200,210,235,.2),0 0 30px 6px rgba(190,200,235,.35)}
+.horizon{display:flex;justify-content:space-between;gap:12px;padding-top:10px;color:rgba(255,255,255,.92)}
+.horizon b{font-weight:500}
+.horizon .hint{text-align:center}
+.fine{color:var(--mut);font-size:12.5px;padding:14px 0 28px;margin:0}
+
+/* ---- the bar stays: it hides while you scroll down and comes back when you scroll up ---- */
+.bar{position:sticky;top:0;transition:transform .45s cubic-bezier(.2,.7,.2,1),background .35s,box-shadow .35s}
+.bar.s{background:rgba(243,238,229,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line);padding-top:12px;padding-bottom:12px}
+.bar.hid{transform:translateY(-110%)}
+.bar::after{content:'';position:absolute;left:var(--side);right:var(--side);bottom:0;height:1.5px;background:var(--ink);transition:opacity .35s}
+.bar.s::after,.bar.dark::after{opacity:0}
+.bar .cta{transition:opacity .35s,transform .35s,visibility .35s}
+.inhero .bar .cta{opacity:0;visibility:hidden;transform:translateY(-6px);position:absolute;right:var(--side)}
+.bar.dark{background:rgba(18,21,42,.82);color:var(--paper);box-shadow:0 1px 0 rgba(255,255,255,.1)}
+.bar.dark .lh{border-color:var(--paper)}.bar.dark .live b{color:var(--paper)}.bar.dark .menu i{background:var(--paper)}
+
+/* ---- shared section pieces ---- */
+section{position:relative}
+.sec{padding:clamp(80px,12vw,168px) var(--side) 0}
+.kick{color:var(--mut);display:flex;gap:10px;align-items:center;margin-bottom:22px}
+.kick::before{content:'';width:22px;height:1.5px;background:var(--sun)}
+h2{margin:0;font-style:normal;font-weight:600;font-size:clamp(38px,5.4vw,84px);line-height:.94;font-family:var(--disp);letter-spacing:-.045em;max-width:14ch}
+h2 .ln{display:block;overflow:hidden;padding-bottom:.07em;margin-bottom:-.07em}h2 .ln>span{display:inline-block}
+h2 em{font-style:normal;color:var(--sun)}
+.sub{max-width:44ch;color:#3d362e;font-size:clamp(16px,1.3vw,19px);margin:22px 0 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
+/* a photo that rises into place from its horizon */
+.rise-img{clip-path:inset(0 0 0 0 round 22px)}
+/* the rolling digits */
+.roll{display:inline-flex;font-variant-numeric:tabular-nums;line-height:1;clip-path:inset(0 -.3em);vertical-align:top}
+.roll .rd{display:inline-block;height:1em;clip-path:inset(0 -.3em);position:relative}
+.roll .rc{display:flex;flex-direction:column}
+.roll .rc i{font-style:normal;height:1em;display:block}
+.roll .rs{display:inline-block}
+
+/* ---- 01 the statement that catches the light ---- */
+.lit{margin:0;font-style:normal;font-weight:600;font-size:clamp(30px,4.2vw,64px);line-height:1.08;font-family:var(--disp);letter-spacing:-.04em;max-width:22ch}
+.lit .w{color:rgba(26,22,17,.16);transition:color .5s,text-shadow .6s}
+.lit .w.on{color:var(--ink)}
+.lit .w.hot{color:var(--sun);text-shadow:0 0 28px rgba(255,170,80,.55)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:clamp(56px,8vw,110px);border-top:1.5px solid var(--ink)}
+.stat{padding:clamp(34px,3.6vw,52px) 20px 0 0;border-right:1px solid var(--line)}
+.stat+.stat{padding-left:clamp(18px,2.2vw,32px)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-style:normal;font-weight:600;font-size:clamp(56px,7vw,108px);line-height:1;font-family:var(--disp);letter-spacing:-.05em;color:var(--ink)}
+.stat b .u{color:var(--sun);font-size:.42em;letter-spacing:-.02em;margin-left:.08em;vertical-align:top;line-height:1.3}
+.stat>span{display:block;color:var(--mut);margin-top:10px;font-size:15px}
+
+/* ---- 02 savings: your bill, in sunlight ---- */
+.calc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);margin-top:clamp(40px,6vw,72px)}
+.ctl{background:var(--paper2);border-radius:24px;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:30px}
+.fld>.mono{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:12px}
+.fld>.mono b{color:var(--ink);font:600 22px var(--disp);letter-spacing:-.02em;text-transform:none}
+/* segmented control: a sun-coloured pill slides between options and squashes as it lands */
+.seg{position:relative;display:flex;background:var(--paper);border-radius:999px;padding:4px;isolation:isolate}
+.seg button{flex:1;position:relative;z-index:1;height:44px;border-radius:999px;font:500 15px var(--disp);color:#4a4239;transition:color .35s}
+.seg button[aria-checked=true]{color:#fff}
+.seg button:not([aria-checked=true]):hover{color:var(--ink)}
+.seg .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;border-radius:999px;background:var(--ink);will-change:transform,width}
+.seg.sun .ind{background:linear-gradient(180deg,#FF7A2F,var(--sun))}
+/* the bill slider: the thumb is a sun whose rays turn as you drag */
+.rng{position:relative;height:44px;touch-action:none;cursor:pointer}
+.rng .tr{position:absolute;left:0;right:0;top:20px;height:4px;border-radius:9px;background:rgba(26,22,17,.14)}
+.rng .fi{position:absolute;left:0;top:20px;height:4px;border-radius:9px;background:linear-gradient(90deg,var(--glow),var(--sun))}
+.rng .th{position:absolute;top:22px;left:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;outline:none}
+.rng .th svg{position:absolute;inset:0;transition:transform .3s cubic-bezier(.3,.7,.3,1.5)}
+.rng .th:hover svg,.rng.drag .th svg{transform:scale(1.15)}
+.rng .th:focus-visible{box-shadow:0 0 0 2px var(--ink)}
+.rng .scale{display:flex;justify-content:space-between;color:var(--mut);margin-top:6px}
+.res{position:relative;border-radius:24px;padding:clamp(22px,3vw,36px);color:#fff;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 85% 0%,#FFB04A 0,#F2631B 42%,#B93A0C 100%)}
+.res::after{content:'';position:absolute;right:-12%;top:-30%;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.55),transparent 62%);z-index:-1;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.12) translate(-4%,6%)}}
+.res .mono{color:rgba(255,255,255,.78)}
+.res .big{font-style:normal;font-weight:600;font-size:clamp(68px,8.4vw,132px);line-height:1;font-family:var(--disp);letter-spacing:-.055em;margin:10px 0 4px;display:flex;align-items:flex-start}
+.res .per{font-size:17px;color:rgba(255,255,255,.88);min-height:1.5em}
+.res .seg{background:rgba(255,255,255,.18);margin-top:22px}
+.res .seg button{color:rgba(255,255,255,.9)}.res .seg button[aria-checked=true]{color:var(--sun)}
+.res .seg .ind{background:#fff}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.mini div{border-top:1px solid rgba(255,255,255,.35);padding-top:12px}
+.mini b{display:block;font-style:normal;font-weight:600;font-size:clamp(22px,2.2vw,30px);line-height:1.1;font-family:var(--disp);letter-spacing:-.03em}
+.mini span{font-size:13px;color:rgba(255,255,255,.8)}
+
+/* ---- 03 a day on a Soléa roof: the section's light follows the clock ---- */
+
+/* ---- the year of bills: today against with Soléa, from the slider's bill ---- */
+.bills{grid-column:1/-1;background:var(--paper2);border-radius:26px;padding:clamp(24px,3.2vw,44px)}
+.bills .top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+.bills h3{margin:0;font-style:normal;font-weight:600;font-size:clamp(28px,3vw,40px);line-height:1;font-family:var(--disp);letter-spacing:-.04em}.bills h3 em{font-style:normal;color:var(--sun)}
+.bills .note{color:var(--mut);font-size:15px;max-width:40ch;margin:0}
+.yr{margin-top:clamp(26px,3vw,38px);display:grid;gap:18px}
+.yr .r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;align-items:center}
+.yr .r>.mono{color:var(--mut)}
+.yr .tr{position:relative;height:64px}
+.yr .b{position:absolute;left:0;top:0;bottom:0;border-radius:14px;display:flex;align-items:center;padding:0 20px;font-style:normal;font-weight:600;font-size:clamp(20px,2vw,26px);font-family:var(--disp);letter-spacing:-.03em;white-space:nowrap;transform-origin:left}
+.yr .t .b{width:100%;background:rgba(26,22,17,.12)}
+.yr .s .b{width:var(--a,20%);background:linear-gradient(90deg,var(--glow),var(--sun));color:#fff;transition:width .7s cubic-bezier(.2,.7,.2,1)}
+.yr .s .gap{position:absolute;left:var(--a,20%);right:0;top:0;bottom:0;border:1.5px dashed rgba(26,22,17,.3);border-left:0;border-radius:0 14px 14px 0;display:flex;align-items:center;padding-left:24px;font:500 17px var(--disp);color:var(--ink);white-space:nowrap;overflow:hidden;transition:left .7s cubic-bezier(.2,.7,.2,1)}
+.yr .s .gap b{color:var(--sun);font-weight:600;margin-right:4px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:34px;border-top:1px solid rgba(26,22,17,.14)}
+.facts div{padding:18px 20px 0 0}.facts b{display:block;font-style:normal;font-weight:600;font-size:clamp(22px,2.2vw,28px);line-height:1.2;font-family:var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.facts span{color:var(--mut);font-size:14px}
+.assume{color:var(--mut);font-size:13px;margin:22px 0 0}
+
+/* ---- 03 a day on a Soléa roof: one card, four hours; its light follows the clock ---- */
+.dcard{--dbg:#F6DCC4;--dfg:var(--ink);--rule:rgba(26,22,17,.14);--x:10%;margin-top:clamp(40px,5vw,64px);border-radius:26px;padding:clamp(24px,2.8vw,36px) clamp(18px,3vw,40px) clamp(26px,3vw,40px);background:var(--dbg);color:var(--dfg)}
+.trk{position:relative;height:60px}
+.trk .line{position:absolute;left:0;right:0;top:30px;height:1.5px;background:currentColor;opacity:.25}
+.trk .dlit{position:absolute;left:0;top:29.5px;height:2.5px;border-radius:2px;background:var(--sun);width:var(--x)}
+.trk .stop{position:absolute;top:0;height:60px;width:92px;margin-left:-46px;padding:0;border:0;background:none;color:inherit;cursor:pointer;font:500 11px var(--mono);letter-spacing:.12em;opacity:.55;transition:opacity .4s}
+.trk .stop span{position:absolute;left:0;right:0;top:0;text-align:center;white-space:nowrap}
+.trk .stop i{position:absolute;left:50%;top:30px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1.5px solid currentColor;background:var(--dbg)}
+.trk .stop[aria-pressed=true],.trk .stop:hover{opacity:1}
+.trk .dot{position:absolute;left:var(--x);top:30px;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;z-index:1;pointer-events:none;background:radial-gradient(circle at 40% 38%,#FFE3A8 0,var(--glow) 30%,var(--sun) 100%);box-shadow:0 0 0 7px rgba(255,192,97,.25),0 0 26px 6px rgba(255,150,60,.45);transition:background .6s,box-shadow .6s}
+.trk .dot.moon{background:radial-gradient(circle at 40% 38%,#fff 0,#dfe3f0 50%,#aab2c8 100%);box-shadow:0 0 0 7px rgba(200,210,235,.18),0 0 22px 4px rgba(200,210,235,.25)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(30px,5vw,64px);margin-top:clamp(26px,3.4vw,40px);align-items:center}
+.clockbig{font-style:normal;font-weight:600;font-size:clamp(84px,9vw,150px);line-height:.82;font-family:var(--disp);letter-spacing:-.06em;display:flex;align-items:baseline;font-variant-numeric:tabular-nums}
+.clockbig small{font:600 .3em var(--disp);color:var(--sun);letter-spacing:0;margin-left:8px}
+.moment{display:grid;margin-top:26px}
+.moment>div{grid-area:1/1}
+.moment h3{margin:0 0 10px;font-style:normal;font-weight:600;font-size:clamp(24px,2.4vw,30px);line-height:1.1;font-family:var(--disp);letter-spacing:-.03em}
+.moment p{margin:0;max-width:42ch;opacity:.82;font-size:clamp(15.5px,1.2vw,17px)}
+.led{border-top:1.5px solid currentColor}
+.led .r{display:grid;grid-template-columns:120px minmax(0,1fr) 110px;gap:20px;align-items:center;padding:17px 0;border-bottom:1px solid var(--rule)}
+.led .r>.mono{opacity:.65}
+.led .lb{height:8px;border-radius:99px;background:var(--rule);overflow:hidden}
+.led .lb b{display:block;height:100%;width:100%;border-radius:99px;background:var(--c,var(--sun));transform-origin:left;transform:scaleX(0)}
+.led [data-k=home]{--c:var(--hc,#7A7166)}.led [data-k=grid]{--c:currentColor}
+.led .v{font:600 24px var(--disp);letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums}.led .v small{display:block;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin-top:2px}
+
+/* ---- 04 roofs: three panels that tilt up like they're being mounted ---- */
+.roofs{display:flex;gap:12px;height:clamp(440px,62vh,640px);margin-top:clamp(40px,6vw,72px);perspective:1400px}
+.roof{position:relative;flex:1;min-width:0;border-radius:22px;overflow:hidden;color:#fff;text-decoration:none;transform-origin:50% 100%;transition:flex-grow .8s cubic-bezier(.2,.7,.2,1);cursor:pointer;isolation:isolate}
+.roof.open{flex-grow:2.6}
+.roof img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1);z-index:-2}
+.roof:hover img{transform:scale(1.05)}
+.roof::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,12,24,.05) 30%,rgba(10,12,24,.78))}
+/* a panel's cell grid catches the light as it opens */
+.roof::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,236,200,.38) 50%,transparent 65%);transform:translateX(-120%);transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.roof.open::before{transform:translateX(120%)}
+.roof .in{position:absolute;left:0;right:0;bottom:0;padding:clamp(18px,2.4vw,30px)}
+.roof h3{margin:0;font-style:normal;font-weight:600;font-size:clamp(26px,2.6vw,40px);line-height:1;font-family:var(--disp);letter-spacing:-.035em;white-space:nowrap}
+.roof .more{max-height:0;opacity:0;overflow:hidden;transition:max-height .8s cubic-bezier(.2,.7,.2,1),opacity .5s}
+.roof.open .more{max-height:240px;opacity:1}
+.roof .more p{margin:12px 0 14px;max-width:34ch;color:rgba(255,255,255,.88)}
+.roof .spec{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);margin-right:6px}
+.roof .num{position:absolute;top:20px;left:22px;color:rgba(255,255,255,.8)}
+.roof .plus{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;transition:transform .6s cubic-bezier(.3,.7,.3,1.4),background .3s}
+.roof.open .plus{transform:rotate(135deg);background:var(--sun);border-color:var(--sun)}
+
+/* ---- 05 from roof check to switched on: a sun rides the line ---- */
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);margin-top:clamp(48px,7vw,90px);position:relative;padding-top:42px}
+.how .line{position:absolute;left:0;right:0;top:12px;height:2px;background:var(--line)}
+.how .line i{position:absolute;inset:0;background:var(--sun);transform-origin:left;transform:scaleX(0)}
+.how .rider{position:absolute;top:13px;left:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#FFE3A8,var(--glow) 40%,var(--sun));box-shadow:0 0 0 6px rgba(255,192,97,.25),0 0 30px 6px rgba(255,150,60,.4)}
+.how .n{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);font:500 13px var(--mono);margin-bottom:18px;transition:background .4s,color .4s,border-color .4s}
+.how .st.reached .n{background:var(--ink);color:var(--paper)}
+.how h3{margin:0 0 8px;font-style:normal;font-weight:600;font-size:clamp(20px,1.8vw,26px);line-height:1.15;font-family:var(--disp);letter-spacing:-.025em}
+.how p{margin:0;color:#4a4239;font-size:15.5px}
+.how .when{display:block;color:var(--sun);margin-top:12px}
+
+/* ---- 06 guides: a glare sweeps the card like sun across glass ---- */
+.guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:clamp(40px,6vw,72px)}
+.g{position:relative;display:block;text-decoration:none;border-radius:22px;background:var(--paper2);overflow:hidden;isolation:isolate}
+.g .ph{position:relative;aspect-ratio:4/3;overflow:hidden}
+.g img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.g:hover img{transform:scale(1.06)}
+.g::after{content:'';position:absolute;inset:-20% -60%;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,246,225,.55) 50%,transparent 58%);transform:translateX(-70%);transition:transform 0s}
+.g:hover::after{transform:translateX(70%);transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.g .tx{padding:22px 22px 24px}
+.g .mono{color:var(--sun)}
+.g h3{margin:10px 0 8px;font-style:normal;font-weight:600;font-size:clamp(20px,1.7vw,25px);line-height:1.15;font-family:var(--disp);letter-spacing:-.025em}
+.g p{margin:0;color:#4a4239;font-size:15px}
+.g .rd{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-weight:600}
+.g .rd i{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-style:normal;font-size:13px;transition:transform .45s cubic-bezier(.3,.7,.3,1.5),background .3s}
+.g:hover .rd i{transform:rotate(-45deg);background:var(--sun)}
+
+/* ---- 07 FAQ ---- */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px)}
+.qa{border-top:1.5px solid var(--ink)}
+.q{border-bottom:1px solid var(--line)}
+.q button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;padding:24px 0;font-style:normal;font-weight:600;font-size:clamp(18px,1.6vw,23px);line-height:1.25;font-family:var(--disp);letter-spacing:-.02em}
+.q button:hover .pm{background:var(--ink);color:var(--paper)}
+.pm{flex:none;position:relative;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ink);transition:transform .55s cubic-bezier(.3,.7,.3,1.4),background .3s,color .3s}
+.pm::before,.pm::after{content:'';position:absolute;left:11px;right:11px;top:50%;height:1.5px;margin-top:-.75px;background:currentColor}
+.pm::after{transform:rotate(90deg);transition:transform .45s}
+.q.open .pm{transform:rotate(180deg);background:var(--sun);border-color:var(--sun);color:#fff}
+.q.open .pm::after{transform:rotate(0)}
+.q .ans{height:0;overflow:hidden}
+.q .ans p{margin:0;padding:0 0 26px;max-width:58ch;color:#3d362e;font-size:16.5px}
+
+/* ---- 08 roof check ---- */
+.check{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,80px);align-items:start}
+.next{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:14px}
+.next li{display:flex;gap:14px;align-items:baseline;color:#3d362e}
+.next li b{font:500 12px var(--mono);color:var(--sun);flex:none;width:2.4em}
+.cities{margin-top:28px;color:var(--mut)}
+form.rc{position:relative;background:var(--paper2);border-radius:26px;padding:clamp(22px,3vw,38px);display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
+.rc .full{grid-column:1/-1}
+.rc label{display:block;font:500 14px var(--disp);margin-bottom:8px}
+.rc label .opt{color:var(--mut);font-weight:400}
+.rc input{width:100%;height:52px;border-radius:14px;border:1.5px solid transparent;background:var(--paper);padding:0 16px;font:400 16px var(--disp);color:var(--ink);transition:border-color .25s,box-shadow .25s}
+.rc input::placeholder{color:#a59b8e}
+.rc input:hover{border-color:rgba(26,22,17,.18)}
+.rc input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(26,22,17,.06)}
+.rc .bad input{border-color:#C2410C;background:#FFF4EE}
+.rc .err{display:none;color:#B3360A;font-size:13.5px;margin-top:6px}
+.rc .bad .err{display:block}
+.rc .addr{display:flex;gap:8px}
+.rc .loc{flex:none;height:52px;padding:0 14px;border-radius:14px;background:var(--paper);font:500 14px var(--disp);display:inline-flex;align-items:center;gap:8px;transition:background .3s,color .3s}
+.rc .loc:hover{background:var(--ink);color:var(--paper)}
+.rc .loc svg{transition:transform .6s cubic-bezier(.3,.7,.3,1.4)}.rc .loc:hover svg{transform:rotate(90deg)}
+.rc .zipr{font-size:13.5px;margin-top:7px;min-height:1.4em;color:var(--mut)}
+.rc .zipr.ok{color:#2D7A3E}.rc .zipr.no{color:#B3360A}
+.rc .zipr a{color:inherit;font-weight:600}
+.rc .seg{background:var(--paper)}
+.note{grid-column:1/-1;border-radius:14px;padding:12px 16px;font-size:14.5px;display:none;gap:10px;align-items:flex-start}
+.note.on{display:flex}
+.note.info{background:#EFE7D8}.note.warn{background:#FFF1DC;color:#7A4A06}.note.bad{background:#FDE8E0;color:#8E2A07}
+.note button{font-weight:600;text-decoration:underline;margin-left:auto;flex:none}
+.sendrow{grid-column:1/-1;display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:6px}
+.sendrow small{color:var(--mut);font-size:13.5px}
+/* the send button folds into a circle, a sun rises inside it while we send, then it opens into a check */
+.send{position:relative;height:58px;min-width:230px;padding:0 28px;border-radius:999px;background:var(--ink);color:var(--paper);font:600 16.5px var(--disp);overflow:hidden;isolation:isolate;transition:transform .25s cubic-bezier(.3,.7,.3,1.4)}
+.send::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 140% at 50% 120%,var(--glow) 0,var(--sun) 45%,#C2410C 100%);transform:translateY(102%);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.send:hover::before,.send:focus-visible::before{transform:none}
+.send:active{transform:scale(.97)}
+.send .lb{display:inline-block}
+.send .ld{position:absolute;inset:0;display:grid;place-items:center;opacity:0}
+.send .ld i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#FFE3A8,var(--glow) 40%,var(--sun));box-shadow:0 0 16px 4px rgba(255,150,60,.55)}
+.send[disabled]{cursor:wait}
+.done{display:none;grid-column:1/-1;text-align:left}
+.done.on{display:block}
+.done .seal{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#FFE3A8,var(--glow) 35%,var(--sun));display:grid;place-items:center;margin-bottom:22px;box-shadow:0 0 0 10px rgba(255,192,97,.25),0 0 50px 12px rgba(255,150,60,.35)}
+.done h3{margin:0 0 10px;font-style:normal;font-weight:600;font-size:clamp(28px,3vw,42px);line-height:1.05;font-family:var(--disp);letter-spacing:-.04em}
+.done p{margin:0 0 22px;max-width:46ch;color:#3d362e}
+.done .row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+
+/* ---- footer: the sun sets behind the name as you reach the bottom ---- */
+.foot{position:relative;margin-top:clamp(90px,12vw,170px);overflow:hidden;color:var(--paper);background:#1C1A2E}
+.foot .dusk{position:relative;background:linear-gradient(180deg,var(--page,var(--paper)) 0%,#F4D3B0 26%,#EE9A5E 52%,#D9643A 74%,#8A3A3E 100%)}
+.foot .sky{position:relative;height:clamp(220px,30vw,440px)}
+.foot .sunset{position:absolute;left:50%;bottom:-8%;width:clamp(180px,24vw,340px);aspect-ratio:1;margin-left:calc(clamp(180px,24vw,340px) / -2);border-radius:50%;background:radial-gradient(circle at 50% 40%,#FFF1C9,#FFC061 35%,#F2631B 80%);box-shadow:0 0 140px 50px rgba(255,150,70,.5)}
+.foot .word{position:relative;z-index:2;font-style:normal;font-weight:700;font-size:clamp(96px,24vw,380px);line-height:.74;font-family:var(--disp);letter-spacing:-.07em;text-align:center;margin:0;color:#1C1A2E;padding-top:.04em;transform:translateY(.02em)}
+.foot .word span{display:block}
+.foot .cols{background:#1C1A2E;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px;padding:clamp(40px,5vw,70px) var(--side) 24px}
+.foot h4{margin:0 0 14px;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(243,238,229,.55)}
+.foot a{display:block;text-decoration:none;padding:4px 0;color:rgba(243,238,229,.86);width:max-content}
+.foot a:hover{color:var(--glow)}
+.foot p{margin:0;color:rgba(243,238,229,.72);max-width:34ch;font-size:15px}
+.foot .fine2{background:#1C1A2E;display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between;padding:20px var(--side) 110px;color:rgba(243,238,229,.5);font-size:13px;border-top:1px solid rgba(255,255,255,.1)}
+.up{display:inline-flex;align-items:center;gap:10px;margin-top:20px;height:44px;padding:0 16px 0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.28);color:var(--paper);font:500 14.5px var(--disp)}
+.up .o{position:relative;width:30px;height:30px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.1)}
+.up .o i{position:absolute;left:8px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--glow);transform:translateY(16px);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.up:hover{border-color:var(--glow)}.up:hover .o i{transform:none}
+
+/* ---- the Growth lens (what our Growth plan does for a site like this) ---- */
+.lensb{position:fixed;z-index:60;right:18px;bottom:86px;display:flex;align-items:center;gap:10px;height:50px;padding:0 18px 0 6px;border-radius:999px;background:#fff;color:var(--ink);font:600 14.5px var(--disp);box-shadow:0 14px 40px -10px rgba(26,22,17,.35);transition:transform .3s cubic-bezier(.3,.7,.3,1.5)}
+.lensb:hover{transform:translateY(-3px)}
+.lensb .gg{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#4285F4 0 25%,#34A853 0 50%,#FBBC05 0 75%,#EA4335 0);position:relative}
+.lensb .gg::after{content:'G';position:absolute;inset:4px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 15px Arial,sans-serif;color:#4285F4}
+.lens{position:fixed;z-index:59;right:18px;bottom:146px;width:min(420px,calc(100% - 36px));max-height:min(580px,calc(100svh - 230px));overflow:auto;background:#fff;color:#202124;border-radius:22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.35);visibility:hidden;opacity:0;transform:translateY(18px) scale(.97);transform-origin:100% 100%;transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
+.lens.on{visibility:visible;opacity:1;transform:none;transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.lens .lh2{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 0}
+.lens .lh2 b{font:600 16px var(--disp)}
+.lens .x{width:34px;height:34px;border-radius:50%;background:#f1f3f4;font-size:18px}
+.lens .seg{margin:14px 18px 0;background:#f1f3f4}
+.lens .seg button{height:36px;font-size:13.5px;color:#3c4043}.lens .seg button[aria-checked=true]{color:#fff}
+.lens .seg .ind{background:#1a73e8}
+.lens .pane{padding:16px 18px 20px;display:none;font:14px/1.5 Arial,sans-serif}
+.lens .pane.on{display:block}
+.lens .qbox{border:1px solid #dfe1e5;border-radius:999px;padding:9px 16px;margin-bottom:12px;color:#202124}
+.lens .r{padding:10px 0;border-bottom:1px solid #eee}
+.lens .r small{color:#4d5156}.lens .r a{display:block;color:#1a0dab;font-size:17px;margin:2px 0}
+.lens .r.us{background:#FFF7EE;margin:0 -10px;padding:10px;border-radius:12px;border:0}
+.lens .rank{display:inline-block;background:#E6F4EA;color:#137333;font:700 12px Arial;padding:2px 8px;border-radius:99px;margin-bottom:6px}
+.lens .ai{background:#f8f9fa;border-radius:14px;padding:14px}
+.lens .ai .src{display:inline-block;margin-top:8px;background:#fff;border:1px solid #dadce0;border-radius:99px;padding:3px 10px;font-size:12px}
+.lens ul{padding-left:18px;margin:0}.lens li{margin:6px 0}
+.lens .fn{color:#5f6368;font-size:12px;margin-top:12px}
+
+/* phone menu: a paper sheet rises with the links */
+.sheet{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--side) 120px;visibility:hidden;clip-path:inset(100% 0 0 0)}
+.sheet a{font:600 44px/1.1 var(--disp);letter-spacing:-.04em;text-decoration:none;padding:6px 0;display:block}
+.sheet a em{font-style:normal;color:var(--sun)}
+.sheet .mono{color:var(--mut);margin-top:24px}
+.menu[aria-expanded=true] i:first-child{transform:translateY(3.5px) rotate(45deg)}.menu[aria-expanded=true] i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+.toast{position:fixed;left:50%;top:18px;z-index:80;transform:translate(-50%,calc(-100% - 30px));visibility:hidden;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:999px;font-size:14.5px;transition:transform .5s cubic-bezier(.2,.7,.2,1),visibility .5s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+
+@media (max-width:980px){.bar nav{display:none}.menu{display:block}.bar .live{margin-left:auto}.bar .cta{display:none}
+  .calc{grid-template-columns:1fr}.faq,.check{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(3){padding-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line);margin-top:30px}
+  .guides{grid-template-columns:1fr 1fr}.guides .g:last-child{display:none}
+  .foot .cols{grid-template-columns:1fr 1fr}}
+@media (max-width:380px){.acts{flex-direction:column}.acts .cta,.ol{width:100%;flex:none}}
+@media (min-width:761px) and (max-width:1000px){.head{grid-template-columns:1fr;gap:26px}.side{padding-bottom:0!important;align-items:flex-start}.lede{width:auto;max-width:46ch}}
+@media (max-width:760px){
+  .bills .top{flex-direction:column;align-items:flex-start;gap:12px}.yr .r{grid-template-columns:1fr;gap:8px}.yr .tr{height:52px}.yr .b{padding:0 14px}.yr .s .gap{font-size:14px;padding-left:12px}
+  .facts{grid-template-columns:1fr}.facts div{padding:14px 0;border-bottom:1px solid rgba(26,22,17,.1)}
+  .trk .stop{width:70px;margin-left:-35px;font-size:9.5px;letter-spacing:.04em}.dgrid{grid-template-columns:1fr;gap:26px}.clockbig{font-size:72px}.moment{margin-top:18px}
+  .led .r{grid-template-columns:86px minmax(0,1fr) 84px;gap:12px;padding:13px 0}.led .v{font-size:19px}
+  .head,.side{display:contents}
+  .head>div:first-child{order:1}.acts{order:2;margin-top:22px}.dial{order:3}.lede{order:4;width:auto;margin:16px 0 0}.fine{order:5}
+  h1{font-size:min(12.4vw,60px)}
+  .hero{min-height:0}
+  .dial{min-height:0;flex:none;height:clamp(290px,calc(100svh - 380px),420px);margin-top:20px}
+  .eyebrow{margin-bottom:12px}
+  .acts{gap:8px;width:100%}
+  .acts .cta{flex:1;justify-content:space-between;height:50px;font-size:15px;padding:0 5px 0 18px;gap:10px}.acts .cta .orb{width:38px;height:38px}
+  .ol{flex:1;justify-content:center;height:50px;font-size:15px;padding:0 16px}
+  .strip{left:20px;right:20px;bottom:18px}
+  .read{gap:16px;margin-bottom:16px;flex-wrap:wrap}.pct{font-size:64px}.read .k{padding-left:16px}.read .k b{font-size:17px}
+  .back{position:absolute;right:0;top:-46px;margin:0}
+  .horizon .hint{display:none}
+  .bar .live .lbl{display:none}
+  .split{grid-template-columns:1fr}
+  .stat b{font-size:56px}
+  .mini b{font-size:20px}
+  .roofs{flex-direction:column;height:auto;perspective:none}
+  .roof{flex:none;height:118px;transition:height .8s cubic-bezier(.2,.7,.2,1)}
+  .roof.open{height:400px}
+  .how{grid-template-columns:1fr;padding:0 0 0 46px;gap:30px}
+  .how .line{left:12px;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .how .line i{transform-origin:top;transform:scaleY(0)}
+  .how .rider{left:13px;top:0}
+  .how .n{position:absolute;left:-46px;margin:0;width:26px;height:26px;font-size:11px;background:var(--paper)}
+  .how .st{position:relative}
+  .guides{grid-template-columns:1fr}.guides .g:last-child{display:block}
+  form.rc{grid-template-columns:1fr}
+  .rc .addr{flex-wrap:wrap}.rc .loc{width:100%;justify-content:center}
+  .send{width:100%}
+  .foot .cols{grid-template-columns:1fr 1fr;gap:22px}
+  .foot .cols>div:first-child{grid-column:1/-1}
+  .foot .fine2{padding-bottom:120px}
+  .lensb{bottom:96px;right:12px;width:50px;height:50px;padding:0;justify-content:center}.lensb .lt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .lens{right:12px;bottom:150px;width:calc(100% - 24px)}
+}
+/* section titles: each one is an hour of the Phoenix day (20 Dec 2026) */
+.tb{display:grid;grid-template-columns:clamp(96px,9vw,140px) minmax(0,1fr) minmax(0,.62fr);column-gap:clamp(16px,2.4vw,40px);align-items:end}
+.tb .hr{align-self:start;padding-top:.6em}
+.tb .clk{display:flex;align-items:baseline;font-style:normal;font-weight:600;font-size:clamp(26px,2.6vw,38px);line-height:1;font-family:var(--disp);letter-spacing:-.02em;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.tb .clk small{font:500 .4em var(--mono);color:var(--sun);margin-left:5px;letter-spacing:.06em;align-self:flex-start;padding-top:.15em}
+.odo{display:inline-block;height:1em;overflow:hidden}.odo>span{display:block}.odo i{display:block;height:1em;font-style:normal}
+.tb .kick{margin:0;line-height:1.5}
+.tb .kick::before{flex:none}
+.tb h2{font-size:clamp(50px,7.2vw,120px);line-height:.9;max-width:none}
+.tb h2 .ln{display:block;overflow:hidden;padding:.04em .1em .22em;margin:0 -.1em -.22em}
+.tb h2 .w{display:inline-block;white-space:nowrap}.tb h2 .c{display:inline-block}
+.tb .sub{margin:0;padding-bottom:.4em;max-width:36ch}
+.tbjs .tb .clk,.tbjs .tb .kick,.tbjs .tb h2,.tbjs .tb .sub{visibility:hidden}
+.faq{display:block}.faq .qa{margin-top:clamp(40px,5vw,64px)}
+.check{display:block}.cgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,80px);align-items:start;margin-top:clamp(40px,5vw,64px)}
+.cgrid .next{margin-top:0}
+@media (max-width:980px){.tb{grid-template-columns:clamp(84px,11vw,110px) minmax(0,1fr)}.tb h2{font-size:min(9vw,84px)}.tb .sub{grid-column:2;margin-top:22px}.cgrid{grid-template-columns:1fr}.dgrid{grid-template-columns:1fr}}
+@media (max-width:760px){.tb{grid-template-columns:1fr}.tb .hr{display:flex;align-items:center;gap:16px;padding:0 0 16px}.tb .clk{margin:0;font-size:24px}
+  .tb h2{font-size:min(12.6vw,72px)}.tb .sub{grid-column:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+</style>
+<script>document.documentElement.classList.add("ldjs");setTimeout(function(){if(!window.__ld)document.documentElement.classList.remove("ldjs")},15000)</script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("tbjs");setTimeout(function(){if(!window.__tb)document.documentElement.classList.remove("tbjs")},6000)}</script>
+<link rel="stylesheet" href="assets/fonts/araw-solar/fonts.css">
+</head>
+<body class="inhero">
+<div class="ld" id="ld" role="status" aria-label="Loading the page"><div class="in"><div class="wm" aria-hidden="true">Soléa</div><div class="hzn" aria-hidden="true"><i></i></div><div class="row mono"><span>Getting the Phoenix sun up</span><b id="ldp">0%</b></div></div></div>
+<header class="bar">
+  <a class="logo" href="#top" aria-label="Soléa home"><span class="lh" aria-hidden="true"><i></i></span>Soléa</a>
+  <nav aria-label="Main"><a href="#savings">Savings</a><a href="#day">A day of sun</a><a href="#roofs">Roofs</a><a href="#guides">Guides</a><a href="#faq">FAQ</a></nav>
+  <span class="live mono" aria-live="off"><span class="pip"></span><span class="lbl">Phoenix</span> <b id="clock">—</b></span>
+  <a class="cta sm" href="#check">Check my roof <span class="orb" aria-hidden="true"><svg class="ar" width="14" height="14" viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="#1A1611" stroke-width="1.8"/></svg><svg class="sn" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="5" fill="#F2631B"/><g stroke="#F2631B" stroke-width="1.6" stroke-linecap="round"><path d="M11 1.5v2.4M11 18.1v2.4M1.5 11h2.4M18.1 11h2.4M4.3 4.3l1.7 1.7M16 16l1.7 1.7M4.3 17.7 6 16M16 6l1.7-1.7"/></g></svg></span></a>
+  <button class="menu" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
+</header>
+
+<main id="top">
+<section class="hero" aria-labelledby="h1">
+  <div class="head">
+    <div>
+      <div class="eyebrow mono">Rooftop solar · Phoenix, AZ</div>
+      <h1 id="h1"><span class="ln"><span>The Phoenix sun,</span></span><span class="ln"><span><em>put to work.</em></span><i class="bl" aria-hidden="true"></i></span></h1>
+    </div>
+    <div class="side">
+      <p class="lede">Panels for the day, a battery for the evening, and a much smaller APS or SRP bill. Most roofs are done in two days.</p>
+      <div class="acts">
+        <a class="cta" href="#check">Check my roof <span class="orb" aria-hidden="true"><svg class="ar" width="14" height="14" viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="#1A1611" stroke-width="1.8"/></svg><svg class="sn" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="5" fill="#F2631B"/><g stroke="#F2631B" stroke-width="1.6" stroke-linecap="round"><path d="M11 1.5v2.4M11 18.1v2.4M1.5 11h2.4M18.1 11h2.4M4.3 4.3l1.7 1.7M16 16l1.7 1.7M4.3 17.7 6 16M16 6l1.7-1.7"/></g></svg></span></a>
+        <a class="ol" href="#savings">See what I'd save <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="dial" id="dial">
+    <div class="win" aria-hidden="true">
+      <img class="pic-day" src="assets/araw-solar/field.webp" data-sizes="(max-width:760px) 100vw, 94vw" alt="" width="2600" height="1730" fetchpriority="high">
+      <img class="pic-dusk" src="assets/araw-solar/sunset.webp" data-sizes="(max-width:760px) 100vw, 94vw" alt="" width="2600" height="1759" loading="lazy">
+      <div class="tint"></div>
+    </div>
+    <div class="strip">
+      <div class="read" id="read">
+        <div class="pct" aria-live="polite"><span id="pct">0</span><small>%</small></div>
+        <div class="k"><span class="mono" id="readLbl">Of peak</span><b id="readTxt">Phoenix panels<br>right now</b></div>
+        <button class="back" id="back" type="button">↺ Back to now</button>
+      </div>
+      <div class="rail" id="rail">
+        <svg class="path" aria-hidden="true"><path class="track"/><path class="done"/><g class="ticks"></g></svg>
+        <div class="sunk" id="sun" role="slider" tabindex="0" aria-label="Time of day: drag the sun" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i><span class="tip" id="tip">Drag me</span></div>
+      </div>
+      <div class="horizon mono"><span>Sunrise <b id="rise">7:26 AM</b></span><span class="hint">Drag the sun to any hour</span><span>Sunset <b id="set">5:22 PM</b></span></div>
+    </div>
+  </div>
+  <p class="fine">Worked out live from the sun's position over Phoenix for a south-facing roof; a clear-sky estimate, not a meter. Photos: Unsplash.</p>
+</section>
+
+<section class="sec" id="why" aria-labelledby="whyh">
+  <div class="kick mono" id="whyh">Why Phoenix</div>
+  <p class="lit" data-lit>Phoenix gets more sun than almost anywhere in America, and its bills peak in July and August, exactly when panels make the most power. We put that sun on your roof, keep some back for the evening, and send far less money to the grid.</p>
+  <div class="stats">
+    <div class="stat"><b><span class="roll" data-roll="299">299</span></b><span>sunny days a year</span></div>
+    <div class="stat"><b><span class="roll" data-roll="30">30</span><span class="u">%</span></b><span>federal tax credit</span></div>
+    <div class="stat"><b><span class="roll" data-roll="2">2</span><span class="u">days</span></b><span>on your roof to install</span></div>
+    <div class="stat"><b><span class="roll" data-roll="25">25</span><span class="u">yrs</span></b><span>panel warranty</span></div>
+  </div>
+</section>
+
+<section class="sec" id="savings" aria-labelledby="savh">
+  <div class="tb" data-at="9:00 AM">
+    <div class="hr"><div class="clk" aria-hidden="true"><span class="odo hh"><span><i>9</i></span></span>:<span class="odo mm"><span><i>00</i></span></span><small>AM</small></div><div class="kick mono">Savings</div></div>
+    <h2 id="savh"><span class="ln">Your bill,</span><span class="ln"><em>in sunlight.</em></span></h2>
+    <p class="sub">Slide to your monthly APS or SRP bill and see what a Soléa system would leave you paying. Estimates for the concept; the free roof check gives the real number.</p>
+  </div>
+  <div class="calc">
+    <div class="ctl">
+      <div class="fld"><div class="mono" id="propl">Property</div>
+        <div class="seg" role="radiogroup" aria-labelledby="propl" data-seg="prop"><i class="ind"></i><button type="button" role="radio" aria-checked="true" data-v="home">Home</button><button type="button" role="radio" aria-checked="false" data-v="biz">Business</button><button type="button" role="radio" aria-checked="false" data-v="ranch">Ranch &amp; pool</button></div></div>
+      <div class="fld"><div class="mono"><span id="billl">Monthly electric bill</span><b id="billv">$180</b></div>
+        <div class="rng" id="bill" data-min="60" data-max="1200" data-step="10" data-val="180"><div class="tr"></div><div class="fi"></div>
+          <div class="th" role="slider" tabindex="0" aria-labelledby="billl" aria-valuemin="60" aria-valuemax="1200" aria-valuenow="180" aria-valuetext="$180 a month"><svg viewBox="0 0 44 44" aria-hidden="true"><g class="rays" stroke="#F2631B" stroke-width="2.2" stroke-linecap="round"><path d="M22 2v5M22 37v5M2 22h5M37 22h5M7.9 7.9l3.5 3.5M32.6 32.6l3.5 3.5M7.9 36.1l3.5-3.5M32.6 11.4l3.5-3.5"/></g><circle cx="22" cy="22" r="10" fill="#F2631B"/><circle cx="19" cy="19" r="4" fill="#FFC061" opacity=".8"/></svg></div></div>
+        <div class="scale mono"><span>$60</span><span>$1,200</span></div></div>
+      <div class="fld"><div class="mono" id="batl">Battery for evenings &amp; outages</div>
+        <div class="seg sun" role="radiogroup" aria-labelledby="batl" data-seg="bat"><i class="ind"></i><button type="button" role="radio" aria-checked="true" data-v="0">No battery</button><button type="button" role="radio" aria-checked="false" data-v="1">Add a battery</button></div></div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="mono">You'd save about</div>
+      <div class="big"><span class="roll" id="save" data-roll="150" data-fmt="$">$150</span></div>
+      <div class="per" id="saveper">every month, from a $180 bill</div>
+      <div class="seg" role="radiogroup" aria-label="Show savings per" data-seg="span"><i class="ind"></i><button type="button" role="radio" aria-checked="true" data-v="m">Month</button><button type="button" role="radio" aria-checked="false" data-v="y">Year</button><button type="button" role="radio" aria-checked="false" data-v="l">25 years</button></div>
+      <div class="mini"><div><b id="kw">6 kW</b><span>system size</span></div><div><b id="cost">$16.8k</b><span>after the 30% credit</span></div><div><b id="pay">7.8 yrs</b><span>to pay for itself</span></div></div>
+    </div>
+    <div class="bills" id="bills">
+      <div class="top"><h3>Your year of bills,<br><em>before and after.</em></h3><p class="note" id="billnote">From a $180 monthly bill. Move the slider above and both bars change.</p></div>
+      <div class="yr" role="img" id="yr" aria-label="Your year of bills today and with Soléa">
+        <div class="r t"><span class="mono">Today</span><div class="tr"><div class="b"><span id="yrT">$2,196</span>&nbsp;a year</div></div></div>
+        <div class="r s"><span class="mono">With Soléa</span><div class="tr"><div class="b" id="yrBar"><span id="yrS">$439</span></div><div class="gap" id="yrGap"><span><b id="yrG">$1,757</b> the sun pays</span></div></div></div>
+      </div>
+      <div class="facts"><div><b>July: <span id="fJb">$292</span> → <span id="fJa">$58</span></b><span>your worst month, before and after</span></div><div><b id="fPct">80%</b><span>of the bill the panels cover</span></div><div><b id="fPay">6.6 yrs</b><span>until the system has paid for itself</span></div></div>
+      <p class="assume">Assumes $0.14/kWh, 6.5 sun hours a day, net billing with APS or SRP, the 30% federal tax credit and Phoenix's summer-heavy bills. Sample figures for the concept.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec day" id="day" aria-labelledby="dayh">
+  <div class="tb" data-at="1:00 PM">
+    <div class="hr"><div class="clk" aria-hidden="true"><span class="odo hh"><span><i>1</i></span></span>:<span class="odo mm"><span><i>00</i></span></span><small>PM</small></div><div class="kick mono">A day of sun</div></div>
+    <h2 id="dayh"><span class="ln">A day on a</span><span class="ln"><em>Soléa roof.</em></span></h2>
+    <p class="sub">Four moments from one July day on a Phoenix roof. Scroll, or tap an hour.</p>
+  </div>
+  <div class="dcard" id="dcard">
+    <div class="trk" role="group" aria-label="Time of day"><div class="line"></div><div class="dlit"></div><span class="dot" id="dsun" aria-hidden="true"></span><button type="button" class="stop" aria-pressed="true" data-step="0" style="left:10%"><span>6:30 AM</span><i></i></button><button type="button" class="stop" aria-pressed="false" data-step="1" style="left:37%"><span>12:30 PM</span><i></i></button><button type="button" class="stop" aria-pressed="false" data-step="2" style="left:62%"><span>6:00 PM</span><i></i></button><button type="button" class="stop" aria-pressed="false" data-step="3" style="left:88%"><span>11:00 PM</span><i></i></button></div>
+    <div class="dgrid">
+      <div class="dtx">
+        <div class="clockbig" aria-hidden="true"><span id="dclock">6:30</span><small id="dampm">AM</small></div>
+        <div class="moment" aria-live="polite"><div data-m="0"><h3>Morning: the panels wake up.</h3><p>Low sun, first power. The panels cover the coffee and the AC's first cycle; the grid tops up the rest.</p></div><div data-m="1"><h3>Noon: more than you can use.</h3><p>The house runs on sunlight, the battery fills, and the extra goes back to APS or SRP as a credit on your bill.</p></div><div data-m="2"><h3>Evening peak: the battery takes over.</h3><p>Rates are highest after work, when the AC works hardest. The battery runs the house so you don't buy power at the worst price.</p></div><div data-m="3"><h3>Night: the quiet hours.</h3><p>Overnight power is cheap, so the house draws a little from the grid and the battery keeps a reserve for monsoon outages.</p></div></div>
+      </div>
+      <div class="led" role="list" aria-label="Where the power goes"><div class="r" data-k="pv"><span class="mono">Panels</span><div class="lb"><b id="b-pv"></b></div><div class="v"><span id="v-pv">0</span><small id="c-pv">making</small></div></div><div class="r" data-k="home"><span class="mono">Home</span><div class="lb"><b id="b-home"></b></div><div class="v"><span id="v-home">0</span><small id="c-home">using</small></div></div><div class="r" data-k="bat"><span class="mono">Battery</span><div class="lb"><b id="b-bat"></b></div><div class="v"><span id="v-bat">0</span><small id="c-bat">charge</small></div></div><div class="r" data-k="grid"><span class="mono">APS / SRP</span><div class="lb"><b id="b-grid"></b></div><div class="v"><span id="v-grid">0</span><small id="c-grid">bought</small></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="roofs" aria-labelledby="roofh">
+  <div class="tb" data-at="2:00 PM">
+    <div class="hr"><div class="clk" aria-hidden="true"><span class="odo hh"><span><i>2</i></span></span>:<span class="odo mm"><span><i>00</i></span></span><small>PM</small></div><div class="kick mono">Roofs</div></div>
+    <h2 id="roofh"><span class="ln">Every kind of</span><span class="ln"><em>Phoenix roof.</em></span></h2>
+    <p class="sub">Tile, shingle, flat or no roof at all: we size the system to the bill and the building, not to a package.</p>
+  </div>
+  <div class="roofs" id="roofset">
+    <div class="roof open" tabindex="0" role="button" aria-expanded="true"><img src="assets/araw-solar/install.webp" data-sizes="(max-width:760px) 100vw, 60vw" alt="An installer in work gloves wiring a solar panel" width="2600" height="1455" loading="lazy"><span class="num mono">01</span><span class="plus" aria-hidden="true">+</span>
+      <div class="in"><h3>Homes</h3><div class="more"><p>Panels sized to your bill, a battery if you want evenings and outages covered, and two days on the roof.</p><span class="spec mono">4–12 kW</span><span class="spec mono">Battery optional</span></div></div></div>
+    <div class="roof" tabindex="0" role="button" aria-expanded="false"><img src="assets/araw-solar/sunset.webp" data-sizes="(max-width:760px) 100vw, 60vw" alt="Rows of panels on a flat commercial roof at sunset" width="2600" height="1759" loading="lazy"><span class="num mono">02</span><span class="plus" aria-hidden="true">+</span>
+      <div class="in"><h3>Business</h3><div class="more"><p>Flat roofs and shaded carports. Cut the daytime demand that makes commercial bills so high.</p><span class="spec mono">20–200 kW</span><span class="spec mono">Carports</span></div></div></div>
+    <div class="roof" tabindex="0" role="button" aria-expanded="false"><img src="assets/araw-solar/sky.webp" data-sizes="(max-width:760px) 100vw, 60vw" alt="Rows of tilted panels under a wide blue sky" width="2600" height="1731" loading="lazy"><span class="num mono">03</span><span class="plus" aria-hidden="true">+</span>
+      <div class="in"><h3>Ranch &amp; pool</h3><div class="more"><p>Well pumps, pool pumps and barns run in daylight anyway. Ground mounts where the roof is too small.</p><span class="spec mono">Ground mounts</span><span class="spec mono">Pumps</span></div></div></div>
+  </div>
+</section>
+
+<section class="sec" id="how" aria-labelledby="howh">
+  <div class="tb" data-at="3:30 PM">
+    <div class="hr"><div class="clk" aria-hidden="true"><span class="odo hh"><span><i>3</i></span></span>:<span class="odo mm"><span><i>30</i></span></span><small>PM</small></div><div class="kick mono">How it works</div></div>
+    <h2 id="howh"><span class="ln">From roof check</span><span class="ln">to <em>switched on.</em></span></h2>
+    <p class="sub">One crew from the first look to the day you flip the switch. You never chase a permit or the utility yourself.</p>
+  </div>
+  <div class="how" id="howl" role="list">
+    <div class="line"><i></i></div><span class="rider" aria-hidden="true"></span>
+    <div class="st" role="listitem"><span class="n">01</span><h3>We look from above</h3><p>Your roof's angle, shade and size on satellite, before anyone visits.</p><span class="when mono">The same night</span></div>
+    <div class="st" role="listitem"><span class="n">02</span><h3>A 30-minute visit</h3><p>We check the roof and the panel box, then send a fixed quote.</p><span class="when mono">Quote that week</span></div>
+    <div class="st" role="listitem"><span class="n">03</span><h3>Two days on the roof</h3><p>Panels, inverter and battery in, the yard swept when we leave.</p><span class="when mono">Day 1–2</span></div>
+    <div class="st" role="listitem"><span class="n">04</span><h3>Switched on</h3><p>We handle the city permit and the APS or SRP approval, then you're live.</p><span class="when mono">Usually 2–4 weeks</span></div>
+  </div>
+</section>
+
+<section class="sec" id="guides" aria-labelledby="guih">
+  <div class="tb" data-at="4:15 PM">
+    <div class="hr"><div class="clk" aria-hidden="true"><span class="odo hh"><span><i>4</i></span></span>:<span class="odo mm"><span><i>15</i></span></span><small>PM</small></div><div class="kick mono">Guides</div></div>
+    <h2 id="guih"><span class="ln">Solar,</span><span class="ln"><em>explained.</em></span></h2>
+    <p class="sub">Plain answers to what Phoenix homeowners search before they buy.</p>
+  </div>
+  <div class="guides">
+    <a class="g" href="#guides" data-soon><div class="ph"><img src="assets/araw-solar/grass.webp" data-sizes="(max-width:760px) 100vw, 33vw" alt="Solar panels seen from above on green grass" width="2600" height="1463" loading="lazy"></div><div class="tx"><span class="mono">7 min read</span><h3>How much does solar cost in Phoenix in 2027?</h3><p>Prices by system size, and what changes the quote.</p><span class="rd">Read the guide <i>→</i></span></div></a>
+    <a class="g" href="#guides" data-soon><div class="ph"><img src="assets/araw-solar/sky.webp" data-sizes="(max-width:760px) 100vw, 33vw" alt="Tilted panels under a blue sky" width="2600" height="1731" loading="lazy"></div><div class="tx"><span class="mono">5 min read</span><h3>APS vs SRP: how net billing works</h3><p>The export rate, the paperwork and what shows on your bill.</p><span class="rd">Read the guide <i>→</i></span></div></a>
+    <a class="g" href="#guides" data-soon><div class="ph"><img src="assets/araw-solar/forest.webp" data-sizes="(max-width:760px) 100vw, 33vw" alt="A small array of panels beside trees" width="2600" height="3900" loading="lazy" style="object-position:50% 70%"></div><div class="tx"><span class="mono">4 min read</span><h3>Do you need a battery in Arizona?</h3><p>Evening peak rates, monsoon outages, and when it pays off.</p><span class="rd">Read the guide <i>→</i></span></div></a>
+  </div>
+</section>
+
+<section class="sec faq" id="faq" aria-labelledby="faqh">
+  <div class="tb" data-at="4:45 PM">
+    <div class="hr"><div class="clk" aria-hidden="true"><span class="odo hh"><span><i>4</i></span></span>:<span class="odo mm"><span><i>45</i></span></span><small>PM</small></div><div class="kick mono">FAQ</div></div>
+    <h2 id="faqh"><span class="ln">Questions</span><span class="ln">people <em>ask.</em></span></h2>
+    <p class="sub">Straight answers about cost, payback, outages and the Phoenix heat.</p>
+  </div>
+  <div class="qa">
+    <div class="q"><button type="button" aria-expanded="false">How much does a 6 kW solar system cost in Phoenix?<span class="pm" aria-hidden="true"></span></button><div class="ans"><p>Usually $16,000 to $20,000 installed before incentives, or about $11,000 to $14,000 after the 30% federal tax credit. A battery adds $10,000 to $14,000. (Sample figures for the concept.)</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false">How long until solar pays for itself in Arizona?<span class="pm" aria-hidden="true"></span></button><div class="ans"><p>Most homes with a $150+ monthly bill break even in 6 to 9 years. Panels are warranted for 25 years.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false">Does solar work during a power outage?<span class="pm" aria-hidden="true"></span></button><div class="ans"><p>Only with a battery. Grid-tied systems switch off during an outage to keep line workers safe; a battery keeps your essentials running.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false">Will panels work in 115° summer heat?<span class="pm" aria-hidden="true"></span></button><div class="ans"><p>Yes. Panels lose a little efficiency when they're very hot, but Phoenix summers have so many sun hours that July and August are still the biggest months of the year.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false">Can I get financing?<span class="pm" aria-hidden="true"></span></button><div class="ans"><p>Yes. $0-down plans over 10 to 20 years, with payments usually lower than what you save.</p></div></div>
+  </div>
+</section>
+
+<section class="sec check" id="check" aria-labelledby="checkh">
+  <div class="tb" data-at="set">
+    <div class="hr"><div class="clk" aria-hidden="true"><span class="odo hh"><span><i>5</i></span></span>:<span class="odo mm"><span><i>23</i></span></span><small>PM</small></div><div class="kick mono">Free, no pressure</div></div>
+    <h2 id="checkh"><span class="ln">Book a free</span><span class="ln"><em>roof check.</em></span></h2>
+    <p class="sub">We look at your roof on satellite first, then visit for 30 minutes. You get a fixed quote the same week.</p>
+  </div>
+  <div class="cgrid">
+  <div>
+    <ul class="next"><li><b>01</b>Tonight: we look at your roof from above.</li><li><b>02</b>Tomorrow by 10 AM: an email to set the visit.</li><li><b>03</b>That week: a fixed quote, no deposit.</li></ul>
+    <div class="cities mono">Phoenix · Scottsdale · Tempe · Mesa · Chandler · Gilbert · Glendale · Peoria</div>
+  </div>
+  <form class="rc" id="rc" novalidate>
+    <div class="note" id="nOffline" role="status"><span>You're offline. Your answers stay saved on this device; send them when you're back.</span></div>
+    <div class="note info" id="nRestore" role="status"><span id="nRestoreT">We kept your answers from last time.</span><button type="button" id="clearDraft">Start over</button></div>
+    <div class="note bad" id="nError" role="alert"><span id="nErrorT">We couldn't reach our booking system. Your answers are saved.</span><button type="button" id="retry">Try again</button></div>
+    <div class="note warn" id="nSlow" role="status"><span>Still sending: your connection is slow. Keep this tab open.</span></div>
+    <div class="fld2"><label for="fName">Your name</label><input id="fName" name="name" autocomplete="name" placeholder="Ana Ruiz" required><div class="err" id="eName">Tell us what to call you.</div></div>
+    <div class="fld2"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="ana@email.com" required><div class="err" id="eEmail">That email doesn't look right. Check for a typo.</div></div>
+    <div class="fld2 full"><label for="fZip">Home ZIP code</label><div class="addr"><input id="fZip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="85016" required><button type="button" class="loc" id="useLoc"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Use my location</button></div><div class="zipr" id="zipr" aria-live="polite">We cover the Phoenix metro area.</div><div class="err" id="eZip">Enter a 5-digit ZIP code.</div></div>
+    <div class="fld2"><label for="fPhone">Phone <span class="opt">(optional)</span></label><input id="fPhone" name="phone" type="tel" autocomplete="tel" placeholder="(602) 555-0100"><div class="err" id="ePhone">Use 10 digits, like (602) 555-0100.</div></div>
+    <div class="fld2"><label for="fBill">Monthly bill</label><input id="fBill" name="bill" inputmode="numeric" placeholder="$180"><div class="err" id="eBill">A number between $20 and $5,000.</div></div>
+    <div class="fld2 full"><label id="whenl">Best time for the visit</label><div class="seg" role="radiogroup" aria-labelledby="whenl" data-seg="when"><i class="ind"></i><button type="button" role="radio" aria-checked="true" data-v="morning">Morning</button><button type="button" role="radio" aria-checked="false" data-v="afternoon">Afternoon</button><button type="button" role="radio" aria-checked="false" data-v="evening">Evening</button></div></div>
+    <div class="sendrow"><button class="send" id="send" type="submit"><span class="lb">Book my roof check</span><span class="ld" aria-hidden="true"><i></i></span></button><small id="sendHint">Takes a minute. No card, no deposit.</small></div>
+    <div class="done" id="done" tabindex="-1"><div class="seal"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M7 15.5 12.5 21 23 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 id="doneH">You're booked.</h3><p id="doneP">We'll look at your roof on satellite tonight and email you by 10 AM tomorrow to set the visit.</p><div class="row"><a class="cta" href="#" id="ics" download="solea-roof-check.ics">Add to my calendar <span class="orb" aria-hidden="true"><svg class="ar" width="14" height="14" viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="#1A1611" stroke-width="1.8"/></svg><svg class="sn" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="5" fill="#F2631B"/><g stroke="#F2631B" stroke-width="1.6" stroke-linecap="round"><path d="M11 1.5v2.4M11 18.1v2.4M1.5 11h2.4M18.1 11h2.4M4.3 4.3l1.7 1.7M16 16l1.7 1.7M4.3 17.7 6 16M16 6l1.7-1.7"/></g></svg></span></a><button type="button" class="tl" id="again">Book another roof <span aria-hidden="true">→</span></button></div></div>
+  </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="dusk" aria-hidden="true"><div class="sky"><div class="sunset" id="sunset"></div></div>
+  <p class="word"><span>Soléa</span></p></div>
+  <div class="cols">
+    <div><p>Rooftop solar and batteries for Phoenix homes, businesses and ranches. 4010 N Central Ave, Phoenix, AZ (sample address) · (602) 555-0186</p><button class="up" type="button" id="up"><span class="o"><i></i></span>Back to sunrise</button></div>
+    <div><h4>Solar</h4><a href="#savings">Savings</a><a href="#day">A day of sun</a><a href="#roofs">Roofs</a></div>
+    <div><h4>Learn</h4><a href="#guides">Guides</a><a href="#faq">FAQ</a><a href="#how">How it works</a></div>
+    <div><h4>Start</h4><a href="#check">Free roof check</a><a href="#savings">Savings estimate</a></div>
+  </div>
+  <div class="fine2"><span>© Soléa Solar · a fictional company</span><span>Photos: Unsplash</span><span>Site concept by CTRL STUDIO</span></div>
+</footer>
+
+<div class="sheet" id="sheet" aria-hidden="true"><a href="#savings">Savings</a><a href="#day">A day of sun</a><a href="#roofs">Roofs</a><a href="#guides">Guides</a><a href="#faq">FAQ</a><a href="#check"><em>Check my roof</em></a><div class="mono" id="sheetClock">Phoenix</div></div>
+
+<button class="lensb" id="lensb" type="button" aria-expanded="false" aria-controls="lens"><span class="gg" aria-hidden="true"></span><span class="lt">See what Growth does</span></button>
+<div class="lens" id="lens" role="dialog" aria-label="What our Growth plan does for this site">
+  <div class="lh2"><b>What Growth does for Soléa</b><button class="x" type="button" id="lensx" aria-label="Close">×</button></div>
+  <div class="seg" role="radiogroup" aria-label="View" data-seg="lens"><i class="ind"></i><button type="button" role="radio" aria-checked="true" data-v="0">Google</button><button type="button" role="radio" aria-checked="false" data-v="1">AI answers</button><button type="button" role="radio" aria-checked="false" data-v="2">This month</button></div>
+  <div class="pane on" data-p="0"><div class="qbox">🔍 solar panel cost phoenix 2027</div>
+    <div class="r us"><span class="rank">#1 ↑ from #14</span><br><small>soleasolar.com › guides</small><a>How much does solar cost in Phoenix in 2027? | Soléa</a>Prices by system size, from about $11,000 after the 30% tax credit for a 6 kW system…</div>
+    <div class="r"><small>example-marketplace.com</small><a>Solar panels for sale | Best prices</a>Shop solar panels, inverters and batteries…</div>
+    <div class="r"><small>forum.example.com</small><a>Is solar worth it in AZ? (thread)</a>Got a quote for 22k, is that normal…</div></div>
+  <div class="pane" data-p="1"><div class="qbox">✦ Is solar worth it for a house in Phoenix?</div><div class="ai"><b>✦ AI answer</b><br>For a Phoenix home with a monthly bill above $150, rooftop solar usually pays for itself in 6–9 years. A 6 kW system costs about $11,000–$14,000 after the federal tax credit.<br><span class="src">soleasolar.com</span></div><p class="fn">Clear FAQ answers with structured data make it easy for ChatGPT, Gemini and Google's AI Overviews to quote you.</p></div>
+  <div class="pane" data-p="2"><ul><li>Wrote 1 new guide: "APS vs SRP net billing"</li><li>Added FAQ schema to 5 questions</li><li>Fixed page titles on 6 pages</li><li>Google Business Profile: 4 posts, 12 review replies</li><li>Report: calls +31%, roof checks +18%</li></ul><p class="fn">Sample monthly report for the concept.</p></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/solea.js"></script>
+</body>
+</html>

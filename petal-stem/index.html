@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Petal &amp; Stem · Flowers delivered in Florence (concept)</title>
+<meta name="description" content="An online flower shop concept by CTRL STUDIO for a fictional studio in Florence: a bouquet of roses bursts as you scroll, then today's bouquets, ready to send.">
+<meta name="theme-color" content="#F6F1EA">
+<link rel="preload" as="script" href="assets/petal.js" crossorigin>
+<style>
+/* Petal & Stem · "Fresh this morning". A bouquet of nineteen red roses, seen from above and drawn on a canvas, bursts into
+   petals when the headline reaches the middle of the screen; the petals fall over today's bouquets, shown as photos shown big and square so the flowers do the talking. Script: tools/petal/src/*.ts -> assets/demo/petal.js (TypeScript + GSAP). */
+:root{--cream:#F6F1EA;--paper:#FFFDF9;--paper2:#EFE7DC;--ink:#2A1A17;--rose:#B3122E;--rose2:#8F0C24;--mute:#6B5A55;--mute2:#8C7B74;
+  --line:rgba(42,26,23,.12);--disp:'Cormorant Garamond',Georgia,serif;--body:'Albert Sans',system-ui,sans-serif;
+  --pad:clamp(20px,3vw,44px);--ease:cubic-bezier(.2,.75,.2,1);--hd:68px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none;background:var(--cream);overflow-x:clip;scroll-padding-top:calc(var(--hd) + 12px)}
+html.lock{overflow:hidden}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kick{display:block;font:500 12px/1.3 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--mute2);margin-bottom:14px}
+.h2{margin:0;font-style:normal;font-weight:500;font-size:clamp(44px,6.2vw,96px);line-height:.95;font-family:var(--disp);letter-spacing:-.015em}.h2 i{color:var(--rose)}
+.lead{max-width:520px;color:var(--mute);font-size:17px;margin:18px 0 0}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border-radius:40px;background:var(--rose);color:#fff;font-weight:600;font-size:16px;transition:background .25s,transform .25s var(--ease)}
+.b:hover{background:var(--rose2)}.b:active{transform:scale(.97)}.b[disabled]{opacity:.55;pointer-events:none}
+.b.full{display:flex;width:100%}.b.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.b.ghost:hover{background:var(--ink);color:#fff}
+
+/* petals from the red button to the bag */
+.pf{position:fixed;z-index:96;pointer-events:none;display:block;border-radius:62% 62% 50% 50% / 72% 72% 34% 34%;background:radial-gradient(120% 90% at 50% 10%,color-mix(in srgb,var(--c) 70%,#fff) 0,var(--c) 45%,color-mix(in srgb,var(--c) 75%,#000) 100%);box-shadow:inset 0 -2px 3px rgba(0,0,0,.18);will-change:transform}
+/* ---- header: solid, always on top, never overlapped ---- */
+.hd{position:fixed;inset:0 0 auto;z-index:60;height:var(--hd);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:0 var(--pad);background:var(--cream);border-bottom:1px solid var(--line)}
+.logo{font:600 27px/1 var(--disp);letter-spacing:.01em;white-space:nowrap}.logo i{color:var(--rose)}
+.nav{display:flex;gap:0;align-items:center;font-size:15px}
+.nav a+a{margin-left:34px}.nav a+a::before{content:'';position:absolute;left:-19px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:var(--rose);opacity:.7}
+.nav a{position:relative;padding:6px 0}.nav a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--rose);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.nav a:hover::after{transform:none}
+.bag{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:30px;height:38px;padding:0 16px;font-weight:500;font-size:15px}
+.bag #bagN{display:inline-block;min-width:1ch}.bag #bagN.bump{animation:bump .5s var(--ease)}@keyframes bump{40%{transform:scale(1.5)}}
+.burger{display:none;width:40px;height:40px;place-items:center}.burger i{display:block;width:20px;height:1.5px;background:var(--ink);box-shadow:0 -6px 0 var(--ink),0 6px 0 var(--ink)}
+.right{display:flex;gap:10px;align-items:center;justify-self:end}
+.mnav{position:fixed;inset:var(--hd) 0 0;z-index:59;background:var(--cream);padding:30px var(--pad);display:none;flex-direction:column;gap:6px}
+.mnav.on{display:flex}.mnav a{font:500 44px/1.15 var(--disp)}
+
+/* ---- hero: the rose bouquet (canvas, fixed over the page) + headline ---- */
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:1100px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;z-index:40;pointer-events:none;display:block}
+.copy{position:absolute;left:var(--pad);right:var(--pad);bottom:84px;z-index:2;text-align:center}
+.copy h1{margin:0 0 22px;font-style:normal;font-weight:500;font-size:clamp(56px,8.2vw,140px);line-height:.9;font-family:var(--disp);letter-spacing:-.015em}.copy h1 i{color:var(--rose)}
+.copy .t{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.cue{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute2);z-index:2;margin:0}
+
+/* ---- the shop ---- */
+.sec{padding:clamp(80px,11vw,150px) var(--pad);position:relative}
+.shop{padding-top:clamp(60px,8vw,110px)}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.tools{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:44px 0 28px;padding:14px 0;border-block:1px solid var(--line);position:sticky;top:var(--hd);z-index:20;background:var(--cream)}
+#filters{display:flex;gap:6px;flex-wrap:wrap}
+#filters button{height:38px;padding:0 16px;border-radius:30px;font-size:14.5px;color:var(--mute)}
+#filters button:hover{color:var(--ink)}
+#filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tr{display:flex;gap:10px;align-items:center}
+.search{position:relative}.search svg{position:absolute;left:14px;top:50%;width:16px;margin-top:-8px;fill:none;stroke:var(--mute2);stroke-width:1.8}
+.search input{height:40px;width:220px;border-radius:30px;border:1px solid var(--line);background:var(--paper);padding:0 16px 0 38px;font-size:15px}
+.search input:focus{outline:none;border-color:var(--ink)}
+select{height:40px;border-radius:30px;border:1px solid var(--line);background:var(--paper);padding:0 14px;font-size:15px}
+#count{font-size:13px;color:var(--mute2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.4vw,34px)}
+.bq{opacity:0;transform:translateY(30px)}
+.grid.go .bq{animation:bqIn .9s var(--ease) both;animation-delay:calc(var(--k) * 70ms)}
+@keyframes bqIn{to{opacity:1;transform:none}}
+.tile{position:relative;display:block;width:100%;aspect-ratio:1;background:var(--paper);border-radius:22px;overflow:hidden;isolation:isolate}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease),opacity .5s}
+.tile:hover img{transform:scale(1.045)}
+.tile.ld{background:linear-gradient(100deg,var(--paper) 40%,#F3ECE2 50%,var(--paper) 60%) 0 0/300% 100%;animation:shim 1.4s linear infinite}
+.tile.ld img{opacity:0}@keyframes shim{to{background-position:-150% 0}}
+.flag{position:absolute;left:16px;top:16px;font-size:12px;font-weight:600;letter-spacing:.04em;background:var(--cream);border-radius:20px;padding:5px 11px}
+.tile .err{display:none;position:absolute;inset:0;place-content:center;text-align:center;gap:6px;font-size:14px;color:var(--mute)}
+.tile .err u{color:var(--ink)}.tile.bad .err{display:grid}.tile.bad img{opacity:0}
+.grid .bq{display:flex;flex-direction:column}
+.bi{flex:1;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto;gap:12px 14px;align-items:end;padding:16px 4px 0}
+.bi>div{grid-column:1/-1;align-self:start}.bi .pr{grid-column:1;grid-row:2;align-self:center}.bi .add{grid-column:2;grid-row:2;align-self:center}
+.bi h3{margin:0;font:500 28px/1 var(--disp)}.bi p{margin:5px 0 0;font-size:14px;color:var(--mute)}.bi p i{font-family:var(--disp);font-size:16px}
+.pr{font:500 22px/1 var(--disp)}
+.add{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--ink);transition:background .25s,transform .25s}
+.add svg{width:18px;stroke:var(--ink);stroke-width:1.8;fill:none}.add:hover{background:var(--ink)}.add:hover svg{stroke:#fff}.add:active{transform:scale(.9)}
+.zero{grid-column:1/-1;text-align:center;padding:60px 20px;background:var(--paper);border-radius:22px}
+.zero h3{margin:0;font:500 38px/1.1 var(--disp)}.zero p{max-width:460px;margin:12px auto 22px;color:var(--mute)}
+.zb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.zb button{height:38px;padding:0 16px;border-radius:30px;box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px}.zb button:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+
+/* ---- from the bench: the showcase ---- */
+.bench{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,26px);margin-top:50px}
+.bench figure{margin:0;position:relative;overflow:hidden;border-radius:22px;background:var(--paper2)}
+.bench img{width:100%;height:112%;object-fit:cover;position:absolute;inset:-6% 0}
+.bench figure{aspect-ratio:4/5}
+.bench figcaption{position:absolute;left:14px;bottom:14px;background:var(--cream);border-radius:20px;padding:6px 12px;font-size:13px}
+.bench figcaption i{font-family:var(--disp);font-size:15px}
+
+/* ---- weddings ---- */
+.wed{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:start}
+.wph{position:sticky;top:calc(var(--hd) + 30px);border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:var(--paper2)}.wph img{width:100%;height:100%;object-fit:cover}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:34px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.f.w2{grid-column:1/-1}
+.f input,.f textarea,.f select{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:13px 14px;font-size:16px;color:var(--ink);height:auto}
+.f textarea{resize:vertical;min-height:90px}
+.f input:focus,.f textarea:focus,.f select:focus{outline:none;border-color:var(--ink)}
+.f small{color:var(--rose);font-size:13px;min-height:0}.f.bad input,.f.bad textarea{border-color:var(--rose);box-shadow:0 0 0 3px rgba(179,18,46,.12)}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0}.note.warn{color:var(--rose)}
+.wdone{margin-top:34px;background:var(--paper);border-radius:22px;padding:34px}.wdone h3{margin:0;font:500 40px/1.05 var(--disp)}.wdone p{color:var(--mute)}
+
+/* ---- delivery ---- */
+.del{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(30px,5vw,80px);align-items:start}
+.capf{display:flex;gap:10px;margin-top:30px;max-width:460px}
+.capf input{flex:1;height:52px;border:1px solid var(--line);background:var(--paper);border-radius:40px;padding:0 20px;font-size:17px}
+.capf input:focus{outline:none;border-color:var(--ink)}.capf.bad input{border-color:var(--rose)}
+.capout{margin-top:14px;font-size:15.5px;color:var(--mute);min-height:24px;max-width:460px}.capout b{display:block;color:var(--ink);font-weight:600}
+.capout.no b{display:inline}.capf.bad+.capout{color:var(--rose)}
+.zones{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.zones li{display:grid;grid-template-columns:1fr auto;gap:4px 20px;padding:22px 4px;border-bottom:1px solid var(--line);transition:background .4s}
+.zones li b{font:500 26px/1.1 var(--disp)}.zones li span{font:500 24px var(--disp)}.zones li small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.zones li.on{background:var(--paper)}.zones li.on b{color:var(--rose)}
+.hours{display:flex;gap:30px;flex-wrap:wrap;margin-top:34px;font-size:15px;color:var(--mute)}.hours b{display:block;color:var(--ink);font-weight:600}
+
+/* ---- footer ---- */
+footer{background:var(--ink);color:#EDE3DA;padding:clamp(70px,9vw,120px) var(--pad) 40px;position:relative;z-index:1}
+.fbig{margin:0;font-style:normal;font-weight:500;font-size:clamp(64px,11vw,190px);line-height:.85;font-family:var(--disp);letter-spacing:-.02em}.fbig i{color:#E3445F}
+.fg{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.3fr;gap:30px;margin-top:70px}
+.fg h5{margin:0 0 12px;font:500 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:#A89890}
+.fg a{display:block;padding:3px 0}.fg a:hover{color:#fff}.fg p{margin:0;color:#BFAFA6;font-size:15px}
+.track{display:flex;gap:8px}.track input{flex:1;min-width:0;height:44px;border-radius:30px;border:1px solid rgba(255,255,255,.2);background:transparent;padding:0 16px;color:#fff}
+.track input:focus{outline:none;border-color:#fff}.track button{height:44px;padding:0 18px;border-radius:30px;background:#fff;color:var(--ink);font-weight:600}
+.trk{margin-top:10px;font-size:14px;color:#D9CCC4;min-height:20px}.trk.bad{color:#FF8A9B}
+.fine{display:flex;gap:24px;flex-wrap:wrap;margin-top:60px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:#A89890}
+
+/* ---- sheet, drawer, toast, network ---- */
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(42,26,23,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:90;left:50%;top:50%;width:min(980px,calc(100% - 40px));max-height:calc(100% - 40px);overflow:auto;background:var(--cream);border-radius:26px;display:grid;grid-template-columns:1fr 1fr;
+  transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:transform .5s var(--ease),opacity .35s}
+.sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+.si{background:var(--paper2);min-height:420px;position:relative}.si img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sb{padding:34px 34px 30px;display:flex;flex-direction:column;gap:18px;position:relative}
+/* the red button stays in view on short screens: it rides along the bottom of the sheet while the options scroll */
+#sAdd{position:sticky;bottom:14px;z-index:2;box-shadow:0 10px 26px rgba(42,26,23,.22),0 0 0 8px var(--cream)}
+.sb h3{margin:0;font:500 52px/.95 var(--disp)}.sb .kick{margin:0}.sb .st{margin:-8px 0 0;font-size:15px;color:var(--mute)}.sb .ds{margin:0;color:var(--mute)}
+.x{position:absolute;right:16px;top:16px;width:42px;height:42px;border-radius:50%;font-size:26px;line-height:1;background:var(--paper)}
+.opt>b{display:block;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute2);font-weight:500;margin-bottom:8px}
+#sSize{display:grid;gap:8px}
+#sSize button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;text-align:left;padding:12px 16px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper)}
+#sSize button small{color:var(--mute);font-size:13.5px}#sSize button span{font:500 20px var(--disp)}
+#sSize button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+#sDay{display:flex;gap:6px;flex-wrap:wrap}#sDay button{height:38px;padding:0 16px;border-radius:30px;box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px}
+#sDay button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+#sNote{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
+.opt textarea{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:12px 14px;resize:none;font-size:15px}
+.opt textarea:focus{outline:none;border-color:var(--ink)}.cc{text-align:right;font-size:12px;color:var(--mute2);margin-top:4px}
+.drawer{position:fixed;z-index:90;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--cream);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .5s var(--ease)}
+.drawer.on{transform:none}
+.dh{padding:24px 24px 10px;position:relative}.dh h3{margin:0;font:500 40px/1 var(--disp)}.dh .x{top:20px}
+.steps{display:flex;gap:16px;padding:0 24px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute2)}.steps span.on{color:var(--ink);font-weight:600}
+.db{flex:1;overflow:auto;padding:18px 24px;display:flex;flex-direction:column;gap:14px}
+.df{padding:16px 24px 24px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.li{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center}.li img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.li b{font:500 22px/1 var(--disp)}.li small{display:block;color:var(--mute);font-size:13px;margin:4px 0}.li .pr{font-size:18px}
+.qty{display:flex;align-items:center;gap:10px}.qty button{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);font-size:18px}
+.tot{display:flex;justify-content:space-between;font-size:15px;color:var(--mute)}.tot.big{color:var(--ink);font-weight:600;font-size:17px;margin-bottom:6px}
+.empty,.done{text-align:center;padding:40px 10px}.empty svg,.done svg{width:70px;fill:none;stroke:var(--rose);stroke-width:1.6;margin:0 auto 10px}
+.empty h4,.done h4{margin:0;font:500 32px/1.1 var(--disp)}.empty p,.done p{color:var(--mute)}
+.pay{display:grid;gap:8px}.pay label{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.pay input{accent-color:var(--rose)}
+.toast{position:fixed;z-index:100;left:50%;bottom:90px;transform:translate(-50%,16px);max-width:min(460px,calc(100% - 24px));background:var(--ink);color:#fff;padding:13px 18px;border-radius:16px;font-size:14.5px;opacity:0;pointer-events:none;transition:opacity .3s,transform .35s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.netw{position:fixed;z-index:70;left:50%;top:calc(var(--hd) + 10px);transform:translate(-50%,-10px);background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:30px;padding:8px 16px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.netw.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.bench{grid-template-columns:1fr 1fr}
+  .fg{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){:root{--hd:60px}.hd{grid-template-columns:1fr auto}.nav{display:none}.burger{display:grid}.copy{bottom:100px}.copy h1{font-size:clamp(54px,11vw,100px)}.cue{display:none}
+  .wed,.del{grid-template-columns:1fr}.wph{position:relative;top:0;aspect-ratio:16/12}
+  .sheet{grid-template-columns:1fr;top:auto;bottom:0;left:0;width:100%;max-height:92%;border-radius:26px 26px 0 0;transform:translateY(100%)}.sheet.on{transform:none}
+  .si{min-height:0;height:clamp(220px,72vw,360px);flex:none;overflow:hidden}.sb{padding:24px 20px 30px}.sb h3{font-size:42px}}
+@media (max-width:600px){.grid{gap:14px}.bi{padding-top:10px;gap:8px 10px}.bi h3{font-size:22px}.bi p{font-size:12.5px}.bi .pr{font-size:19px}
+  .add{width:38px;height:38px}.tile{border-radius:16px}.flag{left:10px;top:10px;font-size:11px}
+  .tools{gap:10px}.tr{width:100%}.search{flex:1}.search input{width:100%}#filters{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);scrollbar-width:none;width:calc(100% + var(--pad) * 2)}
+  #filters button{flex:none}.form{grid-template-columns:1fr}.bench{grid-template-columns:1fr 1fr;gap:10px}.bench figcaption{left:8px;bottom:8px;font-size:11.5px;padding:5px 9px}.bench figcaption i{font-size:13px}.fg{grid-template-columns:1fr}.logo{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.bq{opacity:1;transform:none}}
+</style>
+<link rel="stylesheet" href="assets/fonts/petal-stem/fonts.css">
+</head>
+<body>
+<header class="hd">
+  <a class="logo" href="#top" aria-label="Petal &amp; Stem, back to the top">Petal <i>&amp;</i> Stem</a>
+  <nav class="nav" aria-label="Main"><a href="#bouquets">Shop</a><a href="#bench">This week</a><a href="#weddings">Weddings</a><a href="#delivery">Delivery</a></nav>
+  <div class="right"><button class="bag" id="bagBtn" type="button" aria-label="Open your bag">Bag <span id="bagN">0</span></button><button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><i></i></button></div>
+</header>
+<nav class="mnav" id="mnav" aria-label="Menu"><a href="#bouquets">Shop</a><a href="#bench">This week</a><a href="#weddings">Weddings</a><a href="#delivery">Delivery</a></nav>
+<div class="netw" id="netw" role="status" aria-live="polite"></div>
+<canvas id="cv" aria-hidden="true"></canvas>
+
+<main id="top">
+<section class="hero" id="hero" aria-label="Petal &amp; Stem, flowers in Florence">
+  <div class="copy"><h1>Fresh this morning, <i>Florence.</i></h1><a class="b" href="#bouquets">Shop bouquets</a><p class="t">Order by 14:00, delivered today.</p></div>
+  <p class="cue" aria-hidden="true">Scroll · let it burst</p>
+</section>
+
+<section class="sec shop" id="bouquets" aria-labelledby="bqH">
+  <div class="shead" data-up><div><span class="kick">Oggi · fifteen on the bench</span><h2 class="h2" id="bqH">Today's <i>bouquets.</i></h2></div>
+    <p class="lead">Fifteen bouquets, tied this morning in our studio in the Oltrarno. Order by 14:00 and a rider brings it across Florence by bike this afternoon.</p></div>
+  <div class="tools">
+    <div id="filters" role="group" aria-label="Show"></div>
+    <div class="tr"><label class="search"><span class="vh">Search bouquets</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg><input id="find" type="search" placeholder="Roses, sunflowers, lilies…" autocomplete="off"></label>
+      <label><span class="vh">Sort</span><select id="sort"><option value="pop">Most loved</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option></select></label></div>
+  </div>
+  <p id="count" aria-live="polite" style="margin:0 0 16px"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="sec" id="bench" aria-labelledby="bnH">
+  <div class="shead" data-up><div><span class="kick">From the bench</span><h2 class="h2" id="bnH">What we made <i>this week.</i></h2></div>
+    <p class="lead">Every bouquet is tied by hand at our bench on Via de' Serragli. Four from the last seven days.</p></div>
+  <div class="bench">
+    <figure><img src="assets/petal-stem/wk-box.webp" alt="Two dozen red roses set in a black hat box with a red satin bow" loading="lazy" data-sizes="(max-width:600px) 100vw, (max-width:1000px) 50vw, 24vw"><figcaption><i>Lunedì</i> · roses in a box</figcaption></figure>
+    <figure><img src="assets/petal-stem/wk-vase.webp" alt="Nine red roses with white waxflower in a glass vase, tied with a red bow" loading="lazy" data-sizes="(max-width:600px) 100vw, (max-width:1000px) 50vw, 24vw"><figcaption><i>Martedì</i> · nine reds in a vase</figcaption></figure>
+    <figure><img src="assets/petal-stem/wk-yellow.webp" alt="Yellow roses with lilac limonium in white and kraft paper" loading="lazy" data-sizes="(max-width:600px) 100vw, (max-width:1000px) 50vw, 24vw"><figcaption><i>Mercoledì</i> · yellow roses</figcaption></figure>
+    <figure><img src="assets/petal-stem/wk-tulips.webp" alt="Pale pink tulips wrapped in cream paper with a big soft bow" loading="lazy" data-sizes="(max-width:600px) 100vw, (max-width:1000px) 50vw, 24vw"><figcaption><i>Giovedì</i> · pink tulips</figcaption></figure>
+  </div>
+</section>
+
+<section class="sec" id="weddings" aria-labelledby="wdH">
+  <div class="wed">
+    <div class="wph" data-up><img src="assets/petal-stem/wed-roses.webp" alt="A bride holding a hundred red roses wrapped in white and gold paper" loading="lazy" data-sizes="(max-width:900px) 100vw, 50vw"></div>
+    <div>
+      <span class="kick">Matrimoni · weddings</span><h2 class="h2" id="wdH">Say it with <i>roses.</i></h2>
+      <p class="lead">From one bridal bouquet to a whole terrace over the Arno. Tell us the date and the place; Chiara will come back with three ideas and a first price.</p>
+      <form class="form" id="wed" novalidate>
+        <label class="f w2">Your names<input name="names" autocomplete="name" placeholder="Bea &amp; Marco"><small></small></label>
+        <label class="f">The date<input name="date" type="date"><small></small></label>
+        <label class="f">Guests<select name="guests"><option>Up to 30</option><option>30 to 80</option><option>80 to 150</option><option>More than 150</option></select></label>
+        <label class="f w2">The venue<input name="venue" placeholder="Villa, church, terrace…"><small></small></label>
+        <label class="f w2">Email<input name="email" type="email" autocomplete="email" placeholder="bea@gmail.com"><small></small></label>
+        <label class="f w2">Anything else<textarea name="msg" placeholder="Colours, flowers you love, the dress…"></textarea></label>
+        <div class="w2"><button class="b" type="submit">Send to Chiara</button><p class="note" id="wedOut" aria-live="polite"></p></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="delivery" aria-labelledby="dlH">
+  <div class="del">
+    <div>
+      <span class="kick">Consegna · delivery</span><h2 class="h2" id="dlH">By bike, <i>across Florence.</i></h2>
+      <p class="lead">Our riders leave the studio every hour from 10:00. Put in the postcode and we'll tell you when it gets there.</p>
+      <form class="capf" id="capForm" novalidate><label class="vh" for="cap">Postcode (CAP)</label><input id="cap" inputmode="numeric" maxlength="5" placeholder="Postcode, e.g. 50125" autocomplete="postal-code"><button class="b" type="submit">Check</button></form>
+      <p class="capout" id="capOut" aria-live="polite"></p>
+      <div class="hours"><span><b>Mon–Sat</b>9:00–19:00</span><span><b>Sunday</b>9:00–13:00</span><span><b>Same day</b>order by 14:00</span></div>
+    </div>
+    <ul class="zones" data-up>
+      <li data-z="c"><b>Centro &amp; Oltrarno</b><span>$9</span><small>50121–50125 · today, if you order by 14:00</small></li>
+      <li data-z="n"><b>The rest of Florence</b><span>$14</span><small>50126–50145 · Campo di Marte, Novoli, Rifredi · today</small></li>
+      <li data-z="f"><b>Around the city</b><span>$20</span><small>Fiesole, Bagno a Ripoli, Sesto, Scandicci · tomorrow morning</small></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="fbig">Fiori, <i>oggi.</i></p>
+  <div class="fg">
+    <div><h5>Petal &amp; Stem</h5><p>A flower studio in Florence's Oltrarno, Via de' Serragli. Hand-tied bouquets, delivered by bike the same day.</p></div>
+    <div><h5>Shop</h5><a href="#bouquets">Bouquets</a><a href="#bench">From the bench</a><a href="#weddings">Weddings</a><a href="#delivery">Delivery</a></div>
+    <div><h5>Help</h5><a href="#" data-demo>Care for your flowers</a><a href="#" data-demo>Refunds</a><a href="#" data-demo>Contact</a></div>
+    <div><h5>Track an order</h5><form class="track" id="track" novalidate><label class="vh" for="trkN">Order number</label><input id="trkN" placeholder="PS-2041" autocomplete="off"><button type="submit">Track</button></form><p class="trk" id="trk" aria-live="polite"></p></div>
+  </div>
+  <div class="fine"><span>© Petal &amp; Stem · fictional brand</span><span>Photos: Unsplash</span><span>Store concept by CTRL STUDIO</span></div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" aria-hidden="true">
+  <div class="si"><img id="sImg" alt=""></div>
+  <div class="sb">
+    <button class="x" data-close type="button" aria-label="Close">×</button>
+    <span class="kick" id="sKick"></span><h3 id="sTitle"></h3><p class="st" id="sStems"></p><p class="ds" id="sDesc"></p>
+    <div class="opt"><b>Size</b><div id="sSize"></div></div>
+    <div class="opt"><b>When</b><div id="sDay"></div><p id="sNote"></p></div>
+    <div class="opt"><b>The card · free, written by hand</b><textarea id="sCard" rows="2" maxlength="140" placeholder="Buon compleanno! Love, Bea"></textarea><div class="cc" id="sCc">0 / 140</div></div>
+    <button class="b full" id="sAdd" type="button">Add to bag · <span id="sPrice"></span></button>
+  </div>
+</div>
+<aside class="drawer" id="drawer" aria-label="Your bag" aria-hidden="true">
+  <div class="dh"><h3 id="dTitle">Your bag</h3><button class="x" data-close type="button" aria-label="Close">×</button></div>
+  <div class="steps"><span data-s="0">1 · Bag</span><span data-s="1">2 · Delivery</span><span data-s="2">3 · Pay</span></div>
+  <div class="db" id="db"></div>
+  <div class="df" id="df"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span></div>
+<script type="application/json" id="img">{"dozen-640":"assets/petal-stem/b-dozen-640.webp","dozen-1200":"assets/petal-stem/b-dozen-1200.webp","sei-640":"assets/petal-stem/b-sei-640.webp","sei-1200":"assets/petal-stem/b-sei-1200.webp","dolce-640":"assets/petal-stem/b-dolce-640.webp","dolce-1200":"assets/petal-stem/b-dolce-1200.webp","tresoli-640":"assets/petal-stem/b-tresoli-640.webp","tresoli-1200":"assets/petal-stem/b-tresoli-1200.webp","eucalipto-640":"assets/petal-stem/b-eucalipto-640.webp","eucalipto-1200":"assets/petal-stem/b-eucalipto-1200.webp","gerbera-640":"assets/petal-stem/b-gerbera-640.webp","gerbera-1200":"assets/petal-stem/b-gerbera-1200.webp","sole-640":"assets/petal-stem/b-sole-640.webp","sole-1200":"assets/petal-stem/b-sole-1200.webp","grande-640":"assets/petal-stem/b-grande-640.webp","grande-1200":"assets/petal-stem/b-grande-1200.webp","gigli-640":"assets/petal-stem/b-gigli-640.webp","gigli-1200":"assets/petal-stem/b-gigli-1200.webp","sette-640":"assets/petal-stem/b-sette-640.webp","sette-1200":"assets/petal-stem/b-sette-1200.webp","cipria-640":"assets/petal-stem/b-cipria-640.webp","cipria-1200":"assets/petal-stem/b-cipria-1200.webp","noir-640":"assets/petal-stem/b-noir-640.webp","noir-1200":"assets/petal-stem/b-noir-1200.webp","stargazer-640":"assets/petal-stem/b-stargazer-640.webp","stargazer-1200":"assets/petal-stem/b-stargazer-1200.webp","tramonto-640":"assets/petal-stem/b-tramonto-640.webp","tramonto-1200":"assets/petal-stem/b-tramonto-1200.webp","amore-640":"assets/petal-stem/b-amore-640.webp","amore-1200":"assets/petal-stem/b-amore-1200.webp"}</script>
+<script type="module" src="assets/petal.js"></script>
+</body>
+</html>

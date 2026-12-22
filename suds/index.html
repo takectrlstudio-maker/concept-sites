@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Suds · Laundry pick-up &amp; delivery in Chicago (concept)</title>
+<meta name="description" content="A laundry pick-up website concept by CTRL STUDIO for Chicago: you go through the washer door, and the page runs Wash, Dry, Fold and Door, with a price estimator, a pick-up dial and order tracking.">
+<meta name="theme-color" content="#E4E7EB">
+<link rel="modulepreload" href="assets/suds.js">
+<style>
+/* Suds · "Through the porthole". The first screen is a washer door (the real drum photo). On load the letters are tossed
+   out of the drum and fall into place; scrolling pushes you through the glass, and the page runs the four cycles:
+   Wash (prices), Dry (how it works), Fold (book a pick-up on a timer dial), Door (tracking + questions).
+   Motion: GSAP on transform/opacity only (tools/suds/src/*.ts -> assets/demo/suds.js). */
+:root{--ink:#111418;--ink2:#1B2026;--deep:#0D1A1F;--steel:#E4E7EB;--steel2:#C9CED5;--line:#B4BAC2;--org:#FF6B2C;--org2:#C4471A;--mint:#BFE6DA;--mint2:#9ED6C5;
+  --lcd:#0E2A2A;--lcdT:#7CF5D4;--mut:#5B636D;--mutD:#8E9AA2;--wide:'Anybody',Impact,sans-serif;--body:'Inter Tight',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --side:clamp(16px,3vw,40px);--ease:cubic-bezier(.2,.75,.2,1)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none;background:var(--steel);overflow-x:clip}
+body{margin:0;font:400 16px/1.5 var(--body);color:var(--ink);background:var(--steel);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.dk :focus-visible{outline-color:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mono{font:700 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.brushed{background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,transparent 1px 3px),linear-gradient(180deg,#EEF0F3 0%,#D9DDE2 55%,#C7CCD3 100%)}
+
+/* ---- the knob button: an orange button with a little knob that turns and clicks when pressed ---- */
+.kb{display:inline-flex;align-items:center;gap:12px;background:var(--org);color:#fff;font:800 14.5px var(--body);letter-spacing:.08em;text-transform:uppercase;
+  padding:13px 20px 13px 13px;border-radius:40px;text-decoration:none;box-shadow:0 3px 0 var(--org2);transition:transform .15s,box-shadow .15s}
+.kb i{position:relative;width:26px;height:26px;border-radius:50%;background:#fff;flex:none;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.kb i::after{content:'';position:absolute;left:11px;top:4px;width:4px;height:10px;border-radius:2px;background:var(--org)}
+.kb i{transform:rotate(-50deg)}
+.kb:hover i,.kb:focus-visible i{transform:rotate(40deg)}
+.kb:active{transform:translateY(3px);box-shadow:0 0 0 var(--org2)}
+.kb:active i{transform:rotate(130deg)}
+.kb[disabled]{opacity:.45;pointer-events:none}
+.kb.ink{background:var(--ink);box-shadow:0 3px 0 #000}.kb.ink i::after{background:var(--ink)}
+.kb.full{display:flex;width:100%;justify-content:center}
+.kb.busy i{animation:kspin .8s linear infinite}@keyframes kspin{to{transform:rotate(310deg)}}
+/* a quieter link */
+.ln{font:700 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;position:relative;padding:6px 0;display:inline-flex;gap:8px}
+.ln::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--org);transform-origin:left;transform:scaleX(.3);transition:transform .45s var(--ease)}
+.ln:hover::after,.ln:focus-visible::after{transform:none}
+
+/* ---- the control strip (header) ---- */
+.strip{position:fixed;left:0;right:0;top:0;z-index:40;height:76px;display:flex;align-items:center;gap:22px;padding:0 var(--side);transition:background .4s,box-shadow .4s,color .4s}
+.strip.on{background:rgba(228,231,235,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+.strip.dkh{color:#fff}.strip.dkh.on{background:rgba(13,26,31,.92);box-shadow:0 1px 0 #26323a}
+.logo{font:900 30px/1 var(--wide);letter-spacing:-.02em;text-decoration:none;text-transform:uppercase}
+.logo i{font-style:normal;color:var(--org)}
+.lcd{background:var(--lcd);color:var(--lcdT);font:700 13px var(--mono);letter-spacing:.08em;padding:10px 14px;border-radius:6px;box-shadow:inset 0 2px 8px rgba(0,0,0,.6);display:flex;gap:16px;white-space:nowrap;min-width:310px}
+.lcd b{color:#fff;font-weight:700}
+.cyc{margin-left:auto;display:flex;gap:8px}
+.cyc a{font:700 11.5px var(--body);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:10px 14px;border-radius:30px;background:#F6F7F9;color:var(--ink);box-shadow:0 1px 0 #fff inset,0 2px 0 #AEB4BC;transition:background .3s,color .3s,transform .15s}
+.cyc a:active{transform:translateY(2px);box-shadow:none}
+.cyc a.on{background:var(--ink);color:#fff;box-shadow:0 2px 0 #000}
+.dkh .cyc a{background:#1f2a30;color:#c8d3d8;box-shadow:0 2px 0 #000}.dkh .cyc a.on{background:var(--org);color:#fff;box-shadow:0 2px 0 var(--org2)}
+.mk{display:none;align-items:center;gap:10px;margin-left:auto;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.mk .kn{position:relative;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2b3038,#0d0f12);box-shadow:0 0 0 4px #F2F4F6,0 0 0 5px #AEB4BC}
+.mk .kn::after{content:'';position:absolute;left:20px;top:5px;width:4px;height:14px;border-radius:2px;background:var(--org);transform-origin:2px 17px;transform:rotate(var(--r,-60deg));transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.mnav{position:fixed;inset:0;z-index:39;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 var(--side);opacity:0;pointer-events:none;transition:opacity .35s}
+.mnav.on{opacity:1;pointer-events:auto}
+.mnav a{font:900 54px/1.05 var(--wide);text-transform:uppercase;text-decoration:none;display:flex;align-items:baseline;gap:14px}
+.mnav a small{font:700 12px var(--mono);color:var(--org)}
+
+/* ---- hero: the washer door ---- */
+.hero{position:relative;height:100vh;height:100svh}
+.pin{position:relative;height:100%;overflow:hidden}
+/* the control panel (remade 20 Dec 2026): one machine front, nothing floats. Copy and panel left, the door (the dial) right;
+   sized so everything sits between the strip and the CTRL bar */
+.face{position:absolute;inset:0;--top:76px;--bot:64px;--av:calc(100svh - var(--top) - var(--bot));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:clamp(20px,3vw,48px);padding:calc(var(--top) + clamp(4px,1.4vh,18px)) var(--side) calc(var(--bot) + clamp(6px,1.6vh,18px))}
+.copy{min-width:0;display:flex;flex-direction:column;gap:clamp(8px,2vh,22px)}
+.kick{font:700 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.h{margin:0;font:900 min(11.2vw,calc(var(--av) * .152),190px)/.86 var(--wide);letter-spacing:-.02em;text-transform:uppercase}
+.h>span{display:block}.h .o{color:var(--org)}
+.h .ch{display:inline-block;font:inherit;will-change:transform}
+.sub{margin:0;max-width:48ch;font-style:normal;font-weight:500;font-size:clamp(15px,2vh,18px);line-height:1.45;font-family:var(--body);color:#2a2f36}
+.sub b{font-weight:700;color:var(--ink)}
+.ctl{max-width:620px;background:linear-gradient(180deg,#f9fafb,#e9ecef);border-radius:16px;padding:10px;box-shadow:0 1px 0 #fff inset,0 0 0 1px rgba(0,0,0,.06),0 14px 30px rgba(17,20,24,.08)}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.key{appearance:none;border:0;cursor:pointer;text-align:left;background:#fff;border-radius:10px;padding:10px 12px 11px;font:inherit;color:inherit;position:relative;
+  box-shadow:0 3px 0 var(--steel2),0 0 0 1px rgba(0,0,0,.05);transition:transform .15s,box-shadow .15s}
+.key small{display:block;font:700 10px/1 var(--mono);letter-spacing:.14em;color:var(--mut);white-space:nowrap}
+.key b{display:block;font-style:normal;font-weight:900;font-size:clamp(15px,2.2vh,19px);line-height:1.05;font-family:var(--wide);text-transform:uppercase;margin-top:6px}
+.key i{position:absolute;right:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#cfd4da;transition:background .2s,box-shadow .2s}
+.key:hover{transform:translateY(1px)}
+.key.on{transform:translateY(2px);box-shadow:0 1px 0 var(--steel2),0 0 0 1.5px var(--ink)}.key.on i{background:var(--org);box-shadow:0 0 10px var(--org)}
+.key:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.read{margin-top:10px;background:var(--lcd);border-radius:8px;padding:11px 14px;display:flex;justify-content:space-between;gap:14px;font-style:normal;font-weight:700;font-size:clamp(12px,1.7vh,14px);line-height:1.3;font-family:var(--mono);letter-spacing:.08em;color:var(--mint);text-transform:uppercase;min-height:40px}
+.read b{color:#fff}
+.acts{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.acts .kb{margin:0}
+.door{position:relative;--D:min(calc(var(--av) * .84),44vw,700px);width:var(--D);height:var(--D);flex:none;border-radius:50%;
+  background:linear-gradient(145deg,#FBFCFD,#AEB5BE);padding:12%;box-shadow:0 30px 60px rgba(17,20,24,.22),inset 0 -6px 12px rgba(0,0,0,.14);will-change:transform}
+.glass{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#20142a;box-shadow:inset 0 0 0 8px #2a2f36}
+.spin,.turn{position:absolute;inset:0;will-change:transform}
+.spin img{position:absolute;width:190%;left:-45%;top:-17%;max-width:none;height:auto}
+.glass::after{content:'';position:absolute;inset:0;border-radius:50%;z-index:2;opacity:var(--g,1);box-shadow:inset 0 0 40px rgba(0,0,0,.65);background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.42),transparent 26%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.1),transparent 30%)}
+.hinge{position:absolute;right:-2%;top:50%;width:5%;height:19%;margin-top:-9.5%;border-radius:10px;background:linear-gradient(90deg,#B7BDC5,#EEF0F3);box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.tick{position:absolute;left:50%;top:50%;font-style:normal;font-weight:700;font-size:clamp(10px,1.4vh,12px);line-height:1;font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;
+  transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--D) * -.445)) rotate(calc(var(--a) * -1))}
+.tick i{width:7px;height:7px;border-radius:50%;background:#c3c8cf;transition:background .2s,box-shadow .2s}.tick.on{color:var(--ink)}.tick.on i{background:var(--org);box-shadow:0 0 10px var(--org)}
+.hint{display:flex;align-items:center;gap:10px;color:var(--mut)}
+.hint i{width:18px;height:28px;border:2px solid currentColor;border-radius:10px;position:relative}
+.hint i::after{content:'';position:absolute;left:6px;top:5px;width:2px;height:6px;border-radius:1px;background:currentColor;animation:wheel 1.6s ease-in-out infinite}
+@keyframes wheel{50%{transform:translateY(7px);opacity:.3}}
+.pre .h,.pre .sub,.pre .lcd,.pre .ctl,.pre .acts,.pre .kick,.pre .tick,.pre .door{visibility:hidden}
+/* loading state: a small drum that spins until the photo is in */
+.ld0{position:absolute;z-index:3;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--steel2);border-top-color:var(--org);animation:ld0 .8s linear infinite;opacity:0;transition:opacity .25s;pointer-events:none}
+.pre .ld0{opacity:1}@keyframes ld0{to{transform:rotate(360deg)}}
+
+/* ---- cycle sections ---- */
+.sec{position:relative;padding:clamp(90px,12vw,150px) var(--side)}
+.dk{background:var(--deep);color:#F3F5F7}
+.cy{display:flex;align-items:center;gap:14px;color:var(--mut)}
+.dk .cy{color:var(--lcdT)}
+.cy b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid currentColor;font:700 12px var(--mono)}
+.H2{margin:14px 0 0;font-style:normal;font-weight:900;font-size:clamp(50px,14.5vw,210px);line-height:.82;font-family:var(--wide);letter-spacing:-.04em;text-transform:uppercase}
+.H2 em{font-style:normal;color:var(--org)}
+.H2 .ch{display:inline-block}
+.lead{max-width:470px;font:500 19px/1.45 var(--body);color:var(--mut)}
+.dk .lead{color:#C8D3D8}
+[data-up]{opacity:0;transform:translateY(40px)}
+/* the section words are hidden from the first paint, before the script arrives (it then hides each letter itself) */
+.pre [data-drop]{visibility:hidden}
+.rm [data-up]{opacity:1;transform:none}
+
+/* WASH: the estimator */
+.wash{overflow:hidden}
+.wash>*{position:relative}
+.est{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,60px);margin-top:60px;align-items:start}
+.panel{background:#161F25;border:1px solid #26323a;border-radius:28px;padding:clamp(20px,3vw,36px)}
+.prog{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.knob{position:relative;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#343b45,#0b0d10);box-shadow:0 0 0 8px #1f2a30,0 0 0 10px #3a4650,0 18px 30px rgba(0,0,0,.5);touch-action:none;cursor:grab}
+.knob::before{content:'';position:absolute;inset:18px;border-radius:50%;border:1px dashed rgba(255,255,255,.12)}
+.knob .ptr{position:absolute;inset:0;will-change:transform}
+.knob .ptr::after{content:'';position:absolute;left:71px;top:12px;width:8px;height:40px;border-radius:4px;background:var(--org)}
+.progs{display:flex;flex-direction:column;gap:8px}
+.progs button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid #26323a;transition:background .3s,border-color .3s}
+.progs button i{width:10px;height:10px;border-radius:50%;background:#2c383f;flex:none;transition:background .3s,box-shadow .3s}
+.progs button b{font:800 15px var(--body);display:block}.progs button small{font:700 11px var(--mono);letter-spacing:.08em;color:var(--mutD)}
+.progs button[aria-pressed=true]{border-color:var(--org);background:rgba(255,107,44,.08)}
+.progs button[aria-pressed=true] i{background:var(--org);box-shadow:0 0 12px var(--org)}
+.scale{margin-top:30px}
+.scale .top{display:flex;justify-content:space-between;align-items:baseline}
+.lcdbig{font:700 34px var(--mono);color:var(--lcdT);background:var(--lcd);padding:6px 14px;border-radius:8px;box-shadow:inset 0 2px 8px rgba(0,0,0,.6);letter-spacing:.04em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin-top:12px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#3a4650 0 2px,transparent 2px 12px),#1f2a30}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#1f2a30}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--org);box-shadow:0 0 0 6px rgba(255,107,44,.2)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--org)}
+.adds{display:grid;gap:10px;margin-top:22px}
+.rk{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #26323a;border-radius:14px;cursor:pointer}
+.rk span{font:600 15px var(--body)}.rk small{font:700 12px var(--mono);color:var(--mutD);margin-left:auto}
+.rk input{position:absolute;opacity:0;pointer-events:none}
+.rk .sw{position:relative;width:46px;height:26px;border-radius:14px;background:#2c383f;flex:none;transition:background .3s}
+.rk .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#C8D3D8;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.rk input:checked~.sw{background:var(--org)}.rk input:checked~.sw::after{transform:translateX(20px);background:#fff}
+.rk:has(input:focus-visible){outline:2px solid #fff;outline-offset:2px}
+/* the ticket that prints out of the machine */
+.slot{position:sticky;top:110px}
+.slot .mouth{height:18px;border-radius:10px;background:#05080a;box-shadow:inset 0 3px 6px rgba(0,0,0,.8),0 1px 0 #2a363e;margin:0 10px}
+.tkt{position:relative;margin:-8px 24px 0;background:#F4F1EA;color:var(--ink);padding:26px 22px 22px;font:500 14px var(--mono);
+  -webkit-mask:radial-gradient(circle at 8px 100%,transparent 7px,#000 7.5px) -8px 100%/16px 16px repeat-x,linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat;
+  mask:radial-gradient(circle at 8px 100%,transparent 7px,#000 7.5px) -8px 100%/16px 16px repeat-x,linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat}
+.tkt h4{margin:0 0 4px;font:900 22px var(--wide);text-transform:uppercase}
+.tkt .r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #C9C2B4}
+.tkt .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;font-style:normal;font-weight:900;font-size:clamp(21px,6.4vw,30px);font-family:var(--wide)}
+.tkt .ready{margin-top:10px;font-size:12.5px;color:#4a525a}
+.tkt .kb{margin-top:16px}
+.tkt small{display:block;margin-top:10px;color:#6d747c;font-size:11.5px}
+.tkt .bar{height:34px;margin-top:14px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 11px,transparent 11px 13px)}
+
+/* DRY: how it works, in four portholes */
+.dry{background:var(--steel)}
+.ports{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:70px}
+.port .rim{position:relative;aspect-ratio:1;border-radius:50%;padding:7%;background:linear-gradient(145deg,#FBFCFD,#AEB5BE);box-shadow:0 18px 34px rgba(17,20,24,.18)}
+.port .gl{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#cfd4da;box-shadow:inset 0 0 0 5px #2a2f36}
+.port .gl img{width:100%;height:100%;object-fit:cover;will-change:transform}
+.port .gl::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 26px rgba(0,0,0,.45);background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.4),transparent 28%)}
+.port .no{position:absolute;right:2%;top:2%;width:44px;height:44px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font:700 13px var(--mono);box-shadow:0 3px 0 var(--org2)}
+.port h3{margin:22px 0 6px;font:900 26px/1 var(--wide);text-transform:uppercase}
+.port p{margin:0;color:var(--mut);font-size:15.5px}
+.promises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:70px}
+.promises div{padding:20px;border-radius:20px;background:#F6F7F9;box-shadow:0 1px 0 #fff inset,0 3px 0 #AEB4BC}
+.promises b{display:block;font:900 20px/1.1 var(--wide);text-transform:uppercase;margin-bottom:6px}.promises p{margin:0;color:var(--mut);font-size:15px}
+
+/* FOLD: book a pick-up on the timer dial */
+.fold{background:var(--mint)}
+.fold .cy{color:#2c5e52}
+.fold .lead{color:#2c4a44}
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:56px;align-items:start}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.days button{flex:none;width:64px;padding:10px 0;border-radius:16px;background:#E8F6F1;box-shadow:0 3px 0 var(--mint2);text-align:center;transition:background .3s,color .3s,transform .15s}
+.days button small{display:block;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.days button b{font:900 24px var(--wide)}
+.days button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 3px 0 #000}
+.days button:active{transform:translateY(3px);box-shadow:none}
+.timer{position:relative;width:min(100%,440px);aspect-ratio:1;margin:26px auto 0}
+.timer .face2{position:absolute;inset:0;border-radius:50%;background:linear-gradient(145deg,#FBFCFD,#C9CED5);box-shadow:0 26px 50px rgba(17,60,50,.2),inset 0 -6px 12px rgba(0,0,0,.12)}
+.timer .in2{position:absolute;inset:17%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2b3038,#0d0f12);box-shadow:0 14px 26px rgba(0,0,0,.35),0 0 0 6px #F2F4F6,0 0 0 8px #AEB4BC;display:grid;place-items:center;text-align:center;color:#fff}
+.timer .in2 .mono{color:var(--lcdT)}.timer .in2 b{display:block;font-style:normal;font-weight:900;font-size:clamp(28px,4vw,40px);line-height:1;font-family:var(--wide);margin-top:6px}
+.timer .hand{position:absolute;inset:17%;pointer-events:none;will-change:transform}
+.timer .hand::after{content:'';position:absolute;left:calc(50% - 4px);top:6%;width:8px;height:22%;border-radius:4px;background:var(--org)}
+.timer .s{position:absolute;left:50%;top:50%;width:84px;margin:-22px 0 0 -42px;height:44px;border-radius:22px;font:700 12px var(--mono);letter-spacing:.04em;background:#fff;color:var(--ink);box-shadow:0 3px 0 #AEB4BC;transition:background .3s,color .3s,transform .2s}
+.timer .s[aria-pressed=true]{background:var(--org);color:#fff;box-shadow:0 3px 0 var(--org2)}
+.timer .s:disabled{background:transparent;box-shadow:none;color:#8a9399;text-decoration:line-through;cursor:not-allowed}
+.form{background:#E8F6F1;border-radius:28px;padding:clamp(20px,3vw,34px);box-shadow:0 3px 0 var(--mint2)}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#2c4a44}
+.f input,.f select{font:500 16px var(--body);letter-spacing:0;text-transform:none;padding:13px 14px;border:1.5px solid #a9cfc4;border-radius:12px;background:#fff;color:var(--ink);outline:none}
+.f input:focus,.f select:focus{border-color:var(--ink)}
+.f.bad input{border-color:var(--org2)}
+.f small{font:600 13px var(--body);letter-spacing:0;text-transform:none;color:var(--org2);min-height:0}
+.f small.ok{color:#1f6b55}
+.note{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:14.5px;background:#fff;border:1.5px dashed #a9cfc4}
+.note.err{border-color:var(--org2);color:#7a2a0e;background:#FFF1EA}
+.done{margin-top:16px;background:var(--ink);color:#fff;border-radius:20px;padding:20px}
+.done .code{font:900 34px var(--wide);color:var(--org);letter-spacing:.02em}
+.done p{margin:6px 0 12px;color:#C8D3D8}
+
+/* DOOR: tracking + questions */
+.track{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);margin-top:56px;align-items:start}
+.trf{display:flex;gap:10px;margin-top:22px}
+.trf input{flex:1;min-width:0;font:700 18px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:14px 16px;border-radius:14px;border:1.5px solid #26323a;background:#161F25;color:#fff;outline:none}
+.trf input:focus{border-color:var(--org)}
+.trm{min-height:1.5em;margin-top:8px;font-size:14.5px;color:#F0A08C}
+.prg{position:relative}
+.arc{width:100%;max-width:520px;display:block;margin:0 auto}
+.arc .bgA{fill:none;stroke:#1f2a30;stroke-width:22;stroke-linecap:round}
+.arc .fg{fill:none;stroke:var(--org);stroke-width:22;stroke-linecap:round}
+.arc text{fill:#8E9AA2;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.arc text.on{fill:#fff}
+.arc .nd{fill:#1f2a30;stroke:#0D1A1F;stroke-width:4}.arc .nd.on{fill:var(--org)}
+.stg{text-align:center;margin-top:-6px}
+.stg b{display:block;font-style:normal;font-weight:900;font-size:clamp(30px,3.4vw,46px);line-height:1;font-family:var(--wide);text-transform:uppercase}
+.stg span{color:#C8D3D8}
+.faq{margin-top:90px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,64px)}
+.faq h3{margin:0;font-style:normal;font-weight:900;font-size:clamp(40px,5vw,72px);line-height:.9;font-family:var(--wide);text-transform:uppercase}
+.qa{border-top:1px solid #26323a}
+.qa button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;text-align:left;padding:20px 0;font:700 19px var(--body)}
+.qa button i{position:relative;width:30px;height:30px;border-radius:50%;border:2px solid #3a4650;flex:none;transition:transform .5s cubic-bezier(.3,1.6,.5,1),border-color .3s}
+.qa button i::after{content:'';position:absolute;left:11px;top:4px;width:4px;height:9px;border-radius:2px;background:var(--org)}
+.qa button[aria-expanded=true] i{transform:rotate(180deg);border-color:var(--org)}
+.qa .a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.qa .a>div{overflow:hidden;color:#C8D3D8;font-size:16px}
+.qa .a>div p{margin:0 0 20px}
+.qa button[aria-expanded=true]+.a{grid-template-rows:1fr}
+.zip{margin-top:26px;padding:20px;border-radius:20px;background:#161F25;border:1px solid #26323a}
+.zip form{display:flex;gap:10px;margin-top:10px}
+.zip input{flex:1;min-width:0;font:700 16px var(--mono);padding:12px 14px;border-radius:12px;border:1.5px solid #26323a;background:#0D1A1F;color:#fff;outline:none}
+.zip input:focus{border-color:var(--org)}
+.zout{margin-top:10px;font-size:15px;color:#C8D3D8;min-height:1.4em}.zout.no{color:#F0A08C}.zout b{color:#fff}
+
+/* footer */
+footer{background:var(--ink);color:#fff;padding:clamp(70px,10vw,120px) var(--side) 120px}
+.big{margin:0;font-style:normal;font-weight:900;font-size:clamp(96px,22vw,340px);line-height:.8;font-family:var(--wide);letter-spacing:-.05em;text-transform:uppercase}
+.big i{font-style:normal;color:var(--org)}
+.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;margin-top:50px}
+.fg h5{margin:0 0 12px;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mutD)}
+.fg a{display:block;text-decoration:none;padding:4px 0}.fg p{margin:0;color:#C8D3D8}
+.fine{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;margin-top:50px;color:#6C7A82;font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+
+.toast{position:fixed;left:50%;bottom:88px;z-index:80;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:12px 18px;border-radius:40px;font-size:14.5px;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:transform .45s var(--ease),opacity .3s;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.netw{position:fixed;left:50%;top:86px;z-index:90;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:var(--lcd);color:var(--lcdT);padding:9px 16px;border-radius:40px;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:transform .45s var(--ease),opacity .3s}
+.netw.on{transform:translate(-50%,0);opacity:1}
+.ld{background:linear-gradient(100deg,#cfd4da 30%,#e5e8ec 50%,#cfd4da 70%) 0 0/300% 100%!important;animation:shim 1.3s linear infinite}
+.ld img{opacity:0}@keyframes shim{to{background-position:-150% 0}}
+.gl img{transition:opacity .5s}
+.gl.err::before{content:'Photo didn\2019t load';position:absolute;inset:0;display:grid;place-items:center;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);z-index:1}
+
+@media (max-width:1100px){.lcd{display:none}.ports{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:50px}}
+@media (max-width:860px){
+  .cyc{display:none}.mk{display:flex}
+  .est,.book,.track,.faq{grid-template-columns:minmax(0,1fr)}
+  .slot{position:relative;top:0}
+  .promises{grid-template-columns:minmax(0,1fr)}
+  .fg{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){.stg{margin-top:-4px}.stg b{font-size:26px}
+  .strip{height:66px}.logo{font-size:24px}
+  .prog{grid-template-columns:minmax(0,1fr);justify-items:center}.progs{width:100%}
+  .knob{width:120px;height:120px}.knob .ptr::after{left:56px;height:32px}
+  .ports{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.port h3{font-size:20px}.port p{font-size:14px}.port .no{width:34px;height:34px}
+  .timer .s{width:70px;height:38px;margin:-19px 0 0 -35px;font-size:11px}
+  .fg{grid-template-columns:minmax(0,1fr)}
+  .trf{flex-direction:column}
+}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
+  .face{--top:66px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;align-items:start;gap:clamp(8px,1.6vh,16px)}
+  .copy{display:contents}.kick,.hint{display:none}
+  .h{grid-row:1;font-size:min(19.5vw,calc(var(--av) * .135))}
+  .h>span{display:inline}.h>span:not(.o)::after{content:' '}
+  .sub{grid-row:2;font-size:14px}
+  .door{grid-row:3;justify-self:center;align-self:center;--D:min(76vw,30svh);width:var(--D);height:var(--D);padding:9%}
+  .tick{display:none}
+  .ctl{grid-row:4;max-width:none;padding:8px}.keys{gap:6px}.key{padding:8px 8px 9px}.key b{font-size:13px}.key .sp{display:none}.key i{width:6px;height:6px;right:7px;top:7px}
+  .read{font-size:11px;padding:9px 10px;margin-top:8px;min-height:0}
+  .acts{grid-row:5}.acts .kb{display:flex;width:100%;justify-content:center}
+}
+@media (min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  .h{font-size:min(13vw,calc(var(--av) * .1))}.door{--D:min(74vw,calc(var(--av) * .5));width:var(--D);height:var(--D);max-width:none;align-self:center;padding:12%}.tick{display:flex}.key .sp{display:inline}.key b{font-size:18px}.key{padding:10px 12px 11px}.sub{font-size:17px}
+}
+@media (max-width:400px) and (max-height:700px){.sub{display:none}}
+@media (max-width:360px){.key{padding:7px 6px 8px}.key b{font-size:11px;letter-spacing:-.01em}.keys{gap:5px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.hero{height:auto;min-height:100svh}}
+</style>
+<link rel="stylesheet" href="assets/fonts/suds/fonts.css">
+</head>
+<body class="pre">
+<div class="netw" id="netw" role="status" aria-live="polite"></div>
+<header class="strip" id="strip">
+  <a class="logo" href="#top">Suds<i>.</i></a>
+  <div class="lcd" id="lcd" aria-live="polite"><span>PICK-UP <b>TODAY BY 18:00</b></span><span>BACK <b>IN 24 H</b></span></div>
+  <nav class="cyc" id="cyc" aria-label="Cycles"><a href="#wash">Wash</a><a href="#dry">Dry</a><a href="#fold">Fold</a><a href="#door">Door</a></nav>
+  <button class="mk" id="mk" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span id="mkL">Menu</span><span class="kn" aria-hidden="true"></span></button>
+</header>
+<nav class="mnav" id="mnav" aria-label="Menu"><a href="#wash"><small>01</small>Wash</a><a href="#dry"><small>02</small>Dry</a><a href="#fold"><small>03</small>Fold</a><a href="#door"><small>04</small>Door</a></nav>
+
+<main id="top">
+<section class="hero" id="hero" aria-label="Suds: laundry pick-up in Chicago"><div class="ld0" role="status" aria-label="Loading"></div>
+  <div class="pin">
+    <div class="face brushed" id="face">
+      <div class="copy" id="copy">
+        <div class="kick mono" id="kick">Laundry pick-up · Chicago, North &amp; West Side</div>
+        <h1 class="h" id="h" aria-label="Clean by six."><span>Clean</span><span>by</span><span class="o">six.</span></h1>
+        <p class="sub" id="sub">Bag out by six. We pick it up across Chicago's North and West Side and bring it back <b>washed, dried and folded within 24 hours.</b></p>
+        <div class="ctl" id="panel"><div class="keys" role="group" aria-label="Programmes">
+          <button class="key on" type="button" aria-pressed="true" data-k="0"><i></i><small>01<span class="sp"> · 40°</span></small><b>Wash</b></button>
+          <button class="key" type="button" aria-pressed="false" data-k="1"><i></i><small>02<span class="sp"> · Low heat</span></small><b>Dry</b></button>
+          <button class="key" type="button" aria-pressed="false" data-k="2"><i></i><small>03<span class="sp"> · By hand</span></small><b>Fold</b></button>
+          <button class="key" type="button" aria-pressed="false" data-k="3"><i></i><small>04<span class="sp"> · 24 h</span></small><b>Door</b></button></div>
+          <div class="read mono" id="read" aria-live="polite"><span>Wash &amp; fold · <b>$1.95/lb</b></span><span>Min 10 lb</span></div></div>
+        <div class="acts" id="acts"><a class="kb" href="#fold"><i></i>Book a pick-up</a><span class="hint mono" id="hint" aria-hidden="true"><i></i>Scroll to see the cycles</span></div>
+      </div>
+      <div class="door" id="wdoor"><div class="glass"><div class="spin" id="spin"><div class="turn" id="turn"><img src="assets/suds/drum.webp" alt="Laundry inside a washing machine drum" width="2400" height="1660" fetchpriority="high" data-sizes="(max-width:600px) 150vw, 90vw"></div></div></div><span class="hinge"></span>
+        <span class="tick on" style="--a:-58deg"><i></i>Wash</span><span class="tick" style="--a:-20deg"><i></i>Dry</span><span class="tick" style="--a:20deg"><i></i>Fold</span><span class="tick" style="--a:58deg"><i></i>Door</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dk wash" id="wash" data-cycle="0">
+  <div class="cy mono"><b>01</b>Cycle 01 / 04 · Prices</div>
+  <h2 class="H2" data-drop>Wash<em>.</em></h2>
+  <p class="lead">Sorted by colour and washed at the right heat: 40° for everyday, 60° for sheets and towels, 30° for gym kit and delicates. Pick a programme, set the weight, and your ticket prints.</p>
+  <div class="est">
+    <div class="panel" data-up>
+      <div class="prog">
+        <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Programme" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" aria-valuetext="Wash & fold"><div class="ptr" id="ptr"></div></div>
+        <div class="progs" id="progs" role="group" aria-label="Programme">
+          <button data-s="0" aria-pressed="true"><i></i><span><b>Wash &amp; fold</b><small>$1.95 / LB · 40°</small></span></button>
+          <button data-s="1" aria-pressed="false"><i></i><span><b>Wash &amp; press</b><small>$3.25 / LB · STEAM</small></span></button>
+          <button data-s="2" aria-pressed="false"><i></i><span><b>Comforters</b><small>$32 / PIECE · BIG DRUM</small></span></button>
+        </div>
+      </div>
+      <div class="scale">
+        <div class="top"><label class="mono" for="kg" id="kgL" style="color:var(--mutD)">Weight · minimum 10 lb</label><output class="lcdbig" id="kgO" for="kg">18 LB</output></div>
+        <input id="kg" type="range" min="10" max="60" step="1" value="18">
+      </div>
+      <div class="adds" id="adds">
+        <label class="rk"><input type="checkbox" value="4" data-n="Scent booster"><span>Scent booster</span><small>+$4</small><i class="sw"></i></label>
+        <label class="rk"><input type="checkbox" value="5" data-n="Separate whites"><span>Separate whites</span><small>+$5</small><i class="sw"></i></label>
+        <label class="rk"><input type="checkbox" value="15" data-n="Same-day express" data-ex><span>Same-day express</span><small>+$15</small><i class="sw"></i></label>
+      </div>
+    </div>
+    <div class="slot" data-up><div class="mouth" aria-hidden="true"></div><div class="tkt" id="tkt" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<section class="sec dry" id="dry" data-cycle="1">
+  <div class="cy mono"><b>02</b>Cycle 02 / 04 · How it works</div>
+  <h2 class="H2" data-drop>Dry<em>.</em></h2>
+  <p class="lead">Four stops between your door and ours. Every load gets its own machine and a text at each one.</p>
+  <div class="ports" id="ports">
+    <div class="port" data-up><div class="rim"><div class="gl ld"><img src="assets/suds/basket.webp" alt="A laundry basket full of clothes" width="2400" height="1600" loading="lazy" data-sizes="(max-width:600px) 45vw, 25vw"></div><span class="no">01</span></div><h3>Pick-up</h3><p>Bag out by your slot. We weigh it at your door and text you the price before washing.</p></div>
+    <div class="port" data-up><div class="rim"><div class="gl ld"><img src="assets/suds/machines.webp" alt="A row of stainless washing machines" width="2400" height="1600" loading="lazy" data-sizes="(max-width:600px) 45vw, 25vw"></div><span class="no">02</span></div><h3>Wash</h3><p>Sorted by colour, its own machine, the right heat. Never mixed with anyone else's.</p></div>
+    <div class="port" data-up><div class="rim"><div class="gl ld"><img src="assets/suds/row.webp" alt="A long row of dryers" width="2400" height="1600" loading="lazy" data-sizes="(max-width:600px) 45vw, 25vw"></div><span class="no">03</span></div><h3>Dry &amp; fold</h3><p>Tumble dried low, folded by hand, bagged and tagged with your name.</p></div>
+    <div class="port" data-up><div class="rim"><div class="gl ld"><img src="assets/suds/folded.webp" alt="Folded knitwear held in someone's arms" width="1200" height="800" loading="lazy" data-sizes="(max-width:600px) 45vw, 25vw"></div><span class="no">04</span></div><h3>Your door</h3><p>Back within 24 hours, or 8 with same-day express. With your doorman if you like.</p></div>
+  </div>
+  <div class="promises">
+    <div data-up><b>Counted &amp; tagged</b><p>We count and tag every item at pick-up.</p></div>
+    <div data-up><b>Covered 10×</b><p>If anything goes missing, we cover it up to 10× the wash price.</p></div>
+    <div data-up><b>Pay after weighing</b><p>Card, Apple Pay or Google Pay, charged once we've texted the final price.</p></div>
+  </div>
+</section>
+
+<section class="sec fold" id="fold" data-cycle="2">
+  <div class="cy mono"><b>03</b>Cycle 03 / 04 · Book a pick-up</div>
+  <h2 class="H2" data-drop>Fold<em>.</em></h2>
+  <p class="lead">Pick a day, turn the timer to a two-hour slot, and we'll be at your door. Drivers run 8 AM to 8 PM, every day.</p>
+  <div class="book">
+    <div data-up>
+      <div class="days" id="days" role="group" aria-label="Pick-up day"></div>
+      <div class="timer" id="timer"><div class="face2"></div><div class="hand" id="hand"></div><div class="in2" aria-live="polite"><div><span class="mono">Pick-up slot</span><b id="slotT">Turn me</b></div></div></div>
+    </div>
+    <form class="form" id="bk" novalidate data-up>
+      <label class="f">Your name<input name="n" autocomplete="name"><small></small></label>
+      <label class="f">Mobile<input name="m" type="tel" inputmode="tel" placeholder="(312) 555-0123" autocomplete="tel"><small></small></label>
+      <label class="f">Pick-up address<input name="a" placeholder="Street, apt, ZIP" autocomplete="street-address"><small></small></label>
+      <label class="f">Programme<select name="s" id="sSel"><option>Wash &amp; fold</option><option>Wash &amp; press</option><option>Comforters</option></select></label>
+      <button class="kb full" id="bkGo" type="submit"><i></i>Book the pick-up</button>
+      <div id="bkOut" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<section class="sec dk" id="door" data-cycle="3">
+  <div class="cy mono"><b>04</b>Cycle 04 / 04 · Track &amp; questions</div>
+  <h2 class="H2" data-drop>Door<em>.</em></h2>
+  <div class="track">
+    <div data-up>
+      <p class="lead">Every order gets a code by text. Try <b style="color:#fff">SD-2417</b>, or book a pick-up above to get your own.</p>
+      <form class="trf" id="trf" novalidate><label class="vh" for="code">Order code</label><input id="code" value="SD-2417" autocomplete="off"><button class="kb" type="submit"><i></i>Track</button></form>
+      <div class="trm" id="trm" aria-live="polite"></div>
+      <div class="zip"><span class="mono" style="color:var(--mutD)">Do we come to you?</span>
+        <form id="zipF" novalidate><label class="vh" for="zip">ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="ZIP, e.g. 60647"><button class="kb ink" type="submit" style="background:#fff;color:var(--ink);box-shadow:0 3px 0 #8E9AA2"><i></i>Check</button></form>
+        <div class="zout" id="zout" aria-live="polite"></div></div>
+    </div>
+    <div class="prg" data-up>
+      <svg class="arc" id="arc" viewBox="0 0 520 300" aria-hidden="true"><path class="bgA" d="M50 270A210 210 0 0 1 470 270"/><path class="fg" id="arcFg" d="M50 270A210 210 0 0 1 470 270"/><g id="nodes"></g></svg>
+      <div class="stg" aria-live="polite"><b id="stgB">—</b><span id="stgS"></span></div>
+    </div>
+  </div>
+  <div class="faq">
+    <h3>Good<br>to know<em style="font-style:normal;color:var(--org)">.</em></h3>
+    <div id="qa"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="big">Suds<i>.</i></p>
+  <div class="fg">
+    <div><h5>Suds</h5><p>A fictional laundry pick-up service in Chicago. Logan Square · Wicker Park · Bucktown · Lincoln Park · West Loop. 7 AM–10 PM daily.</p></div>
+    <div><h5>Cycles</h5><a href="#wash">Prices</a><a href="#fold">Book a pick-up</a><a href="#door">Track an order</a></div>
+    <div><h5>Say hi</h5><a href="#" data-demo="Opens a text to Suds at (312) 555-0142.">Text us</a><a href="#" data-demo="Opens Suds on Instagram.">Instagram</a></div>
+  </div>
+  <div class="fine"><span>© Suds · a fictional laundry service</span><span>Photos: Unsplash</span><span>Site concept by CTRL STUDIO</span></div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="assets/suds.js"></script>
+</body>
+</html>

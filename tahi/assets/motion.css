@@ -1,0 +1,83 @@
+/* CTRL STUDIO concept motion kit (used by /demo pages only). Everything is opt-in with data attributes;
+   without JavaScript (no .m-js on <html>) or with reduced motion, content simply shows. */
+:root{--m-ease:cubic-bezier(.16,1,.3,1);--m-spring:cubic-bezier(.34,1.56,.64,1);--m-cur:#111;--m-cur-ink:#fff}
+
+html.m-js,.m-js body{overflow-x:clip}
+
+/* split headlines: data-split="rise | blur | stamp | chars | wave" */
+.m-w{display:inline-block;white-space:nowrap}
+.m-js [data-split="rise"] .m-w,.m-js [data-split="chars"] .m-w{overflow:hidden;vertical-align:top;padding:0 .04em .12em;margin:0 -.04em -.12em}
+.m-js [data-split] .m-i{display:inline-block;will-change:transform}
+.m-js [data-split="rise"] .m-i{translate:0 110%;transition:translate 1s var(--m-ease) calc(var(--i)*70ms + var(--d,0ms))}
+.m-js [data-split="chars"] .m-i{translate:0 115%;rotate:6deg;transition:translate .8s var(--m-ease) calc(var(--i)*28ms + var(--d,0ms)),rotate .8s var(--m-ease) calc(var(--i)*28ms + var(--d,0ms))}
+.m-js [data-split="blur"] .m-i{opacity:0;filter:blur(12px);translate:0 .35em;transition:opacity 1s ease calc(var(--i)*90ms + var(--d,0ms)),filter 1.1s ease calc(var(--i)*90ms + var(--d,0ms)),translate 1.2s var(--m-ease) calc(var(--i)*90ms + var(--d,0ms))}
+.m-js [data-split="stamp"] .m-i{opacity:0;scale:2.3;rotate:-9deg;transition:opacity .15s linear calc(var(--i)*140ms + var(--d,0ms)),scale .55s var(--m-spring) calc(var(--i)*140ms + var(--d,0ms)),rotate .55s var(--m-spring) calc(var(--i)*140ms + var(--d,0ms))}
+.m-js [data-split="wave"] .m-i{opacity:0;translate:0 .6em;scale:.6;transition:opacity .4s ease calc(var(--i)*35ms + var(--d,0ms)),translate .7s var(--m-spring) calc(var(--i)*35ms + var(--d,0ms)),scale .7s var(--m-spring) calc(var(--i)*35ms + var(--d,0ms))}
+.m-js [data-split].m-in .m-i{translate:0 0;rotate:0deg;scale:1;opacity:1;filter:none}
+
+/* scroll reveal: data-reveal="up | blur | clip | wipe | bloom | scale | left | right | pop"; data-stagger="<type>" on a parent reveals its children in turn */
+.m-js [data-reveal]{opacity:0;translate:0 32px;transition:opacity .9s ease calc(var(--i,0)*85ms),translate 1.1s var(--m-ease) calc(var(--i,0)*85ms),scale 1.1s var(--m-ease) calc(var(--i,0)*85ms),filter 1s ease calc(var(--i,0)*85ms),clip-path 1.3s var(--m-ease) calc(var(--i,0)*85ms)}
+.m-js [data-reveal="blur"]{filter:blur(10px)}
+.m-js [data-reveal="clip"]{opacity:1;translate:0 0;clip-path:inset(0 0 100% 0)}
+.m-js [data-reveal="wipe"]{opacity:1;translate:0 0;clip-path:inset(0 100% 0 0)}
+.m-js [data-reveal="scale"]{translate:0 0;scale:.9}
+.m-js [data-reveal="left"]{translate:-40px 0}
+.m-js [data-reveal="right"]{translate:40px 0}
+.m-js [data-reveal="pop"]{translate:0 0;scale:.6;transition-timing-function:ease,var(--m-spring),var(--m-spring),ease,ease}
+.m-js [data-reveal="bloom"]{opacity:1;translate:0 0;scale:.94;clip-path:circle(0% at 50% 62%);transition-duration:.9s,1.1s,1.3s,1s,1.4s}
+.m-js [data-reveal].m-in{opacity:1;translate:0 0;scale:1;filter:none;clip-path:inset(0 0 0 0)}
+.m-js [data-reveal="bloom"].m-in{clip-path:circle(80% at 50% 50%)}
+
+/* light sweep across an image or block: data-sweep="seconds between sweeps" */
+.m-sweep-host{position:relative;overflow:hidden}
+.m-sweep{position:absolute;inset:0;pointer-events:none;z-index:3;mix-blend-mode:soft-light;overflow:hidden}
+.m-sweep:before{content:"";position:absolute;top:-10%;bottom:-10%;width:42%;left:0;transform:translateX(-130%) skewX(-12deg);background:linear-gradient(100deg,transparent,rgba(255,255,255,.3) 42%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.3) 58%,transparent);animation:mSweep var(--m-sweep,6s) cubic-bezier(.65,0,.35,1) infinite}
+@keyframes mSweep{0%{transform:translateX(-130%) skewX(-12deg);opacity:0}4%{opacity:1}24%{transform:translateX(330%) skewX(-12deg);opacity:1}25%,100%{transform:translateX(330%) skewX(-12deg);opacity:0}}
+
+/* receipts / tickets / printed sheets that print in with a torn edge: data-print (or data-print="up") */
+.m-js [data-print]{animation:mPrint 1.3s steps(18,end) .15s both;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;padding-bottom:14px}
+.m-js [data-print="up"]{animation-name:mPrintUp}
+@keyframes mPrint{from{clip-path:inset(0 0 100% 0);translate:0 -24px}to{clip-path:inset(0);translate:0 0}}
+@keyframes mPrintUp{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+
+/* spring pop for pins, chips and badges: data-pop with style="--i:n" */
+.m-js [data-pop]{animation:mPop .9s var(--m-spring) calc(.25s + var(--i,0)*110ms) both}
+@keyframes mPop{from{scale:0;opacity:0}to{scale:1;opacity:1}}
+.m-bump{animation:mBump .55s var(--m-spring)}
+@keyframes mBump{30%{scale:1.22}}
+
+/* follow cursor (fine pointers only): <body data-cursor="ring|dot|blob">; hover [data-cursor-label="VIEW"] to show a label */
+.m-cur{position:fixed;left:0;top:0;z-index:9998;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1.5px solid var(--m-cur);display:grid;place-items:center;opacity:0;scale:.3;transition:opacity .4s ease,scale .5s var(--m-ease),width .45s var(--m-ease),height .45s var(--m-ease),margin .45s var(--m-ease),background .3s,border-color .3s;mix-blend-mode:normal}
+.m-cur.on{opacity:1;scale:1}
+.m-cur span{font:600 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--m-cur-ink);opacity:0;transition:opacity .25s}
+.m-cur.hov{scale:1.5;background:color-mix(in srgb,var(--m-cur) 12%,transparent)}
+.m-cur.lab{width:84px;height:84px;margin:-42px 0 0 -42px;background:var(--m-cur);border-color:var(--m-cur)}
+.m-cur.lab span{opacity:1}
+.m-cur.down{scale:.8}
+[data-cursor="dot"] .m-cur{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--m-cur);border:0}
+[data-cursor="dot"] .m-cur.hov{scale:2.6}
+[data-cursor="blob"] .m-cur{width:120px;height:120px;margin:-60px 0 0 -60px;border:0;background:radial-gradient(closest-side,var(--m-cur),transparent);opacity:0;filter:blur(6px)}
+[data-cursor="blob"] .m-cur.on{opacity:.55}
+[data-cursor="blob"] .m-cur.lab{width:84px;height:84px;margin:-42px 0 0 -42px;background:var(--m-cur);filter:none;opacity:1}
+
+/* particles canvas: <canvas data-particles="steam|flour|petals|bubbles|sparkle|dust|sparks|confetti"> inside a positioned box */
+canvas[data-particles]{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+
+/* SVG strokes that draw themselves: data-draw on <path>/<polyline> */
+.m-js [data-draw]{transition:stroke-dashoffset 2.2s var(--m-ease) var(--d,0ms)}
+
+/* scroll progress bar: <div class="m-progress"></div> */
+.m-progress{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;scale:0 1;background:var(--m-cur);z-index:9997;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  .m-js [data-split] .m-i,.m-js [data-reveal],.m-js [data-print],.m-js [data-pop]{opacity:1!important;translate:none!important;scale:none!important;rotate:none!important;filter:none!important;clip-path:none!important;animation:none!important;transition:none!important}
+  .m-sweep,.m-cur,canvas[data-particles]{display:none}
+}
+
+/* new pages slide up over the old one (same on the home page, inner pages and demos) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOld .55s cubic-bezier(.65,0,.35,1) both}
+::view-transition-new(root){animation:vtNew .55s cubic-bezier(.65,0,.35,1) both}
+@keyframes vtNew{from{transform:translateY(100%)}}
+@keyframes vtOld{to{transform:scale(.95);filter:brightness(.35)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}

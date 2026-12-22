@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en" class="pre">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ironhaus · Boxing &amp; strength, Brooklyn NY (concept)</title>
+<meta name="description" content="A gym website and launch content concept by CTRL STUDIO for a fictional boxing and strength gym in Williamsburg, Brooklyn: the page is a fight poster, and every section is a round.">
+<meta name="theme-color" content="#EEE9E0">
+<link rel="preload" as="image" href="assets/ironhaus/p-hero.webp" fetchpriority="high">
+<link rel="preload" as="script" href="assets/ironhaus.js" crossorigin>
+<style>
+/* Ironhaus · "Twelve rounds". The page is a folded fight poster on a gym wall. A red LED round clock is the one object on the
+   stage: it counts each section down from 3:00 as you scroll it, and rings the bell (lamp, shake, impact frame) when a new
+   round starts. Photos are printed black and white; red is the only colour (gloves, tape, the clock). Buttons are strips of
+   gym tape and squash like a heavy bag when you hit them. Fonts: Anton (fight-poster type), Courier Prime (fight-card type). */
+:root{--paper:#EEE9E0;--paper2:#E2DBCF;--ink:#0B0B0B;--red:#D7261E;--tape:#F2C230;--mut:#5d5850;--side:32px;--ease:cubic-bezier(.2,.8,.2,1);
+  --anton:'Anton',Impact,sans-serif;--cour:'Courier Prime','Courier New',monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--cour);overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cap{font:700 12px/1 var(--cour);letter-spacing:.18em;text-transform:uppercase}
+
+/* the paper: a folded poster, grain on top */
+.paper{position:fixed;inset:0;z-index:-1;background:
+  linear-gradient(90deg,transparent calc(50% - 1px),rgba(0,0,0,.05) 50%,rgba(255,255,255,.35) calc(50% + 1px),transparent calc(50% + 3px)),
+  radial-gradient(120% 90% at 30% 40%,#F4F0E8 0%,#EEE9E0 55%,#E2DBCF 100%)}
+.paper::after{content:"";position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .36 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---- gym tape buttons ---- */
+.tp{position:relative;display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border:0;cursor:pointer;white-space:nowrap;
+  font:700 15px/1 var(--cour);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:none;background:var(--tape);
+  clip-path:polygon(0 8%,3% 0,6% 9%,10% 2%,90% 0,94% 7%,97% 1%,100% 9%,99% 50%,100% 92%,96% 100%,93% 92%,89% 100%,8% 98%,4% 91%,1% 100%,0 60%);
+  transform:rotate(var(--rot,-2deg));transition:filter .2s}
+.tp::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px);pointer-events:none}
+.tp:hover{filter:brightness(1.06)}
+.tp.wt{background:#F7F5F0;--rot:1.6deg}
+.tp.rd{background:var(--red);color:#fff}
+.tp.bk{background:var(--ink);color:var(--paper)}
+.tp em{font-style:normal;font-family:var(--anton);font-size:19px;letter-spacing:.02em;line-height:.8}
+.tp[disabled]{opacity:.45;cursor:not-allowed}
+.tp.busy{pointer-events:none}
+.tp.busy em{animation:spin .8s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---- top bar ---- */
+.bar{position:fixed;left:0;right:0;top:0;z-index:50;padding:18px var(--side) 0;transition:background .3s}
+.bar .row{display:flex;align-items:center;gap:22px;font:700 12px/1 var(--cour);letter-spacing:.16em;text-transform:uppercase}
+.bar .logo{font:400 26px/1 var(--anton);letter-spacing:.02em;text-decoration:none}
+.bar .logo b{color:var(--red);font-weight:400}
+.bar .pres{color:var(--mut)}
+.bar nav{margin-left:auto;display:flex;gap:6px}
+.bar nav a{text-decoration:none;padding:8px 10px;border:1.5px solid var(--ink);transition:background .2s,color .2s}
+.bar nav a:hover,.bar nav a.on{background:var(--ink);color:var(--paper)}
+.bar .rule{margin-top:14px;border-top:3px solid var(--ink);position:relative}
+.bar .rule::after{content:"";position:absolute;left:0;right:0;top:3px;border-top:1px solid var(--ink)}
+.bar.solid{background:rgba(238,233,224,.96)}
+.bar.solid .rule::after{display:none}
+.mk{display:none;margin-left:auto;border:1.5px solid var(--ink);background:none;padding:8px 10px;font:700 12px/1 var(--cour);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.mnav{position:fixed;inset:0;z-index:49;background:var(--ink);color:var(--paper);padding:110px var(--side) 120px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+  clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .55s var(--ease),visibility 0s .55s}
+.mnav.on{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .55s var(--ease)}
+.mnav a{font-style:normal;font-weight:400;font-size:clamp(54px,17vw,120px);line-height:.95;font-family:var(--anton);text-transform:uppercase;text-decoration:none;display:flex;align-items:baseline;gap:14px}
+.mnav a small{font:700 12px var(--cour);letter-spacing:.16em;color:var(--red)}
+
+/* ---- the round clock (the object on the stage) ---- */
+.clock{position:absolute;right:calc(var(--side) + 18px);top:calc(var(--top0,84px) + 18px);z-index:40;background:#121212;border-radius:10px;padding:12px 16px;
+  box-shadow:0 0 0 3px #2b2b2b,0 22px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);transform-origin:top right;color:#8a8a8a}
+.clock.dock{position:fixed;top:78px;right:var(--side)}
+.clock .lab{display:flex;justify-content:space-between;align-items:center;font:700 10px var(--cour);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px;gap:22px}
+.clock .lamps{display:flex;gap:6px}.clock .lamps i{width:9px;height:9px;border-radius:50%;background:#2a2a2a}
+.clock .lamps i.g{background:#38e07b;box-shadow:0 0 10px #38e07b}.clock .lamps i.on{background:#ff2a1a;box-shadow:0 0 10px #ff2a1a}
+.clock .dig{display:flex;align-items:center;gap:6px}
+.clock svg{height:62px;width:auto;display:block}
+.clock .rw{display:flex;align-items:center;gap:4px;padding:6px 8px;margin-right:12px;border:1px solid #333;border-radius:4px}
+.clock .rw small{font:700 10px var(--cour);color:#ff3220;letter-spacing:.1em;writing-mode:vertical-rl;transform:rotate(180deg)}
+.clock .rw svg{height:40px}
+.seg{fill:#2a0b08}.seg.on{fill:#ff3220;filter:drop-shadow(0 0 4px rgba(255,50,32,.8))}
+.clock .colon{display:flex;flex-direction:column;gap:12px;margin:0 2px}.clock .colon i{width:7px;height:7px;background:#ff3220;box-shadow:0 0 6px #ff3220}
+.clock .capn{margin-top:8px;font:700 10px var(--cour);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.clock .capn b{color:#eee}
+
+/* ---- R1 hero: the poster ---- */
+.hero{position:relative;height:100vh;height:100svh;min-height:420px}
+.blk{position:absolute;right:var(--side);left:var(--blkL,39vw);top:var(--top0,84px);bottom:var(--bot0,96px);background:#050505;overflow:hidden}
+.blk img{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:62% 30%;will-change:transform}
+.blk .vig{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,5,.85),rgba(5,5,5,0) 30%)}
+.blk .fine{position:absolute;left:24px;top:22px;color:#bdb7ad;font:700 11px var(--cour);letter-spacing:.18em;text-transform:uppercase;z-index:2}
+.blk .fine b{color:var(--paper);font:400 28px/1 var(--anton);letter-spacing:.03em;display:block}
+.tot{position:absolute;left:var(--blkL,39vw);right:var(--side);bottom:var(--bot0,96px);display:grid;grid-template-columns:repeat(4,1fr);z-index:2;background:linear-gradient(0deg,rgba(5,5,5,.92),rgba(5,5,5,.6));border-top:2px solid var(--paper)}
+.tot div{display:flex;flex-direction:column;gap:6px;padding:14px 18px 16px;border-right:1px solid rgba(238,233,224,.25);font:700 10.5px var(--cour);letter-spacing:.16em;text-transform:uppercase;color:#bdb7ad}
+.tot div:last-child{border-right:0}
+.tot b{font:400 34px/1 var(--anton);letter-spacing:.02em;color:var(--paper);order:-1}
+.tot b.rd{color:var(--red)}
+.pline{position:absolute;left:var(--side);width:var(--colW,30vw);top:var(--top0,84px);display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1.5px solid var(--ink);font:700 11px/1 var(--cour);letter-spacing:.18em;text-transform:uppercase;z-index:4}
+.pline .lv{color:var(--red)}
+.hl{position:absolute;left:var(--side);top:var(--hlT,118px);margin:0;font:400 var(--F,clamp(110px,15.6vw,250px))/.86 var(--anton);text-transform:uppercase;white-space:nowrap;z-index:3;pointer-events:none}
+.hl .l{display:block}.hl .l+.l{margin-top:.08em}.hl .w{display:inline-block}
+.hl .r{color:var(--red)}
+.hl.on-blk{color:var(--paper);clip-path:inset(0 0 0 var(--cut,9999px))}
+.hl.off-blk{clip-path:inset(0 calc(100% - var(--cut,9999px)) 0 0)}
+.sub{position:absolute;left:var(--side);bottom:var(--bot0,96px);width:var(--colW,31vw);z-index:4;container-type:inline-size}
+@container (max-width:470px){.sub .tapes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.sub .tp{justify-content:center;padding:13px 6px;font-size:11.5px;letter-spacing:.08em}.sub .tp em{font-size:15px}}
+@container (max-width:380px){.sub .tp{font-size:10.5px;letter-spacing:.04em;padding:12px 4px}.sub .tp em{font-size:13px}}
+@media (max-width:400px) and (max-height:600px){.stk .sub p{display:none}}
+.sub h2{margin:0 0 8px;font-style:normal;font-weight:400;font-size:clamp(24px,3.6vh,34px);line-height:1;font-family:var(--anton);text-transform:uppercase}
+.sub p{margin:0;font-size:clamp(13.5px,1.8vh,15.5px);max-width:44ch}
+.tapes{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:clamp(14px,2.4vh,26px)}
+.pre .hl,.pre .pline,.pre .sub,.pre .tot,.pre .blk .fine,.pre .clock,.pre .blk{opacity:0;animation:pv 0s 3s forwards}
+@keyframes pv{to{opacity:1}}
+
+/* ---- rounds: shared ---- */
+.rnd{position:relative;padding:150px var(--side) 120px;overflow-x:clip}
+.rh{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;align-items:end;margin-bottom:56px;border-bottom:3px solid var(--ink);padding-bottom:22px}
+.rh .no{grid-row:span 2;font-style:normal;font-weight:400;font-size:clamp(90px,13vw,190px);line-height:.8;font-family:var(--anton);color:var(--red)}
+.rh .tag{justify-self:start;background:var(--tape);padding:7px 12px;transform:rotate(-1.5deg)}
+.rh h2{margin:0;font-style:normal;font-weight:400;font-size:clamp(58px,8.6vw,140px);line-height:.86;font-family:var(--anton);text-transform:uppercase}
+.rh h2 .w{display:inline-block}
+.rh p{grid-column:2;margin:6px 0 0;max-width:560px;color:var(--mut)}
+.dk{background:var(--ink);color:var(--paper)}
+.dk .rh{border-color:var(--paper)}.dk .rh p{color:#bdb7ad}
+
+/* ---- R2 the floor: the undercard ---- */
+.card{display:flex;flex-direction:column;gap:0}
+.bout{display:grid;grid-template-columns:1fr minmax(260px,38vw) 1fr;align-items:center;gap:28px;padding:30px 0;border-bottom:1px solid rgba(11,11,11,.3)}
+.bout .a,.bout .b{font-style:normal;font-weight:400;font-size:clamp(40px,5.6vw,92px);line-height:.9;font-family:var(--anton);text-transform:uppercase}
+.bout .a{text-align:right}
+.bout .b{color:var(--mut)}
+.bout .b s{text-decoration-thickness:.09em;text-decoration-color:var(--red)}
+.bout .vs{position:relative}
+.bout .ph{position:relative;aspect-ratio:3/2;overflow:hidden;background:#111}
+.bout .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.bout:hover .ph img{transform:scale(1.05)}
+.bout .vsb{position:absolute;left:50%;top:-18px;transform:translateX(-50%);background:var(--red);color:#fff;font:400 22px/1 var(--anton);padding:8px 12px;z-index:2}
+.bout .info{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);color:var(--paper);font:700 11.5px var(--cour);letter-spacing:.14em;text-transform:uppercase}
+.bout .info b{display:block;font:400 22px/1.05 var(--anton);letter-spacing:.02em;text-transform:none}
+.ld{background:linear-gradient(100deg,#1a1a1a 30%,#2a2a2a 50%,#1a1a1a 70%) 0 0/300% 100%;animation:sh 1.3s linear infinite}
+.ld img{opacity:0;transition:opacity .4s}.ld.ok{animation:none;background:#111}.ld.ok img{opacity:1}
+.ld.err::after{content:"Photo didn't load · it'll retry when you're back online";position:absolute;inset:auto 0 0 0;padding:12px;font:700 11px var(--cour);color:#bdb7ad;letter-spacing:.1em;text-transform:uppercase}
+@keyframes sh{to{background-position:-300% 0}}
+
+/* ---- R3 classes: this week's card ---- */
+.days{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.days button{position:relative;border:0;cursor:pointer;background:#F7F5F0;padding:12px 16px;font:700 13px var(--cour);letter-spacing:.14em;text-transform:uppercase;
+  clip-path:polygon(0 6%,4% 0,96% 4%,100% 0,99% 94%,95% 100%,5% 96%,0 100%);transform:rotate(var(--r,0deg))}
+.days button small{display:block;font:400 22px/1 var(--anton);letter-spacing:.02em;margin-top:3px}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.days button.today::after{content:"Today";position:absolute;top:4px;right:6px;font-size:9px;color:var(--red)}
+.board{border-top:3px solid var(--ink);min-height:320px;position:relative}
+.cls{display:grid;grid-template-columns:120px 1fr 260px 160px;gap:20px;align-items:center;padding:20px 0;border-bottom:1px solid rgba(11,11,11,.3)}
+.cls .tm{font:400 34px/1 var(--anton)}
+.cls .tm small{display:block;font:700 11px var(--cour);letter-spacing:.14em;color:var(--mut);margin-top:6px}
+.cls h3{margin:0;font:400 30px/1 var(--anton);text-transform:uppercase}
+.cls h3+span{font-size:14px;color:var(--mut)}
+.spots{display:flex;flex-wrap:wrap;gap:3px;max-width:240px}
+.spots i{width:10px;height:14px;background:var(--ink)}
+.spots i.f{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.spots i.me{background:var(--red)}
+.spl{display:block;margin-top:7px;font:700 11px var(--cour);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.spl.low{color:var(--red)}
+.cls .tp{justify-self:end;padding:13px 20px;font-size:13px}
+.empty{padding:60px 0;text-align:center}
+.empty b{display:block;font:400 54px/1 var(--anton);text-transform:uppercase}
+.skel{height:84px;border-bottom:1px solid rgba(11,11,11,.15);background:linear-gradient(100deg,transparent 30%,rgba(11,11,11,.07) 50%,transparent 70%) 0 0/300% 100%;animation:sh 1.2s linear infinite}
+.note{margin-top:18px;padding:14px 16px;border:1.5px dashed var(--red);color:var(--red);font:700 13px var(--cour)}
+.note.ok{border-color:var(--ink);color:var(--ink)}
+.mine{margin-top:30px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:700 12px var(--cour);letter-spacing:.14em;text-transform:uppercase}
+.mine span{background:var(--red);color:#fff;padding:6px 10px}
+
+/* ---- R4 reels + feed ---- */
+.rl{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:60px;align-items:start}
+.phone{position:relative;aspect-ratio:9/16;background:#000;border:10px solid #1b1b1b;border-radius:34px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5);user-select:none;touch-action:pan-y}
+.phone .fr{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+.phone .fr.on{opacity:1}
+.phone .fr img{width:100%;height:100%;object-fit:cover}
+.phone .fr.on img{animation:kb 5.2s linear both}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+.phone .fr .t{position:absolute;left:18px;right:18px;top:38%;font:400 46px/.9 var(--anton);text-transform:uppercase;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.phone .fr .t span{color:var(--red)}
+.phone .bars{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:4px;z-index:3}
+.phone .bars i{flex:1;height:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.phone .bars i b{display:block;height:100%;width:0;background:#fff}
+.phone .bars i.done b{width:100%}
+.phone .bars i.on b{animation:bar 5s linear forwards}
+.phone.pause .bars i.on b{animation-play-state:paused}
+@keyframes bar{to{width:100%}}
+.phone .who{position:absolute;left:14px;top:24px;z-index:3;display:flex;gap:8px;align-items:center;color:#fff;font:700 12px var(--cour)}
+.phone .who i{width:26px;height:26px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:400 11px var(--anton);font-style:normal}
+.phone .capt{position:absolute;left:14px;right:60px;bottom:18px;z-index:3;color:#fff;font:400 13px/1.4 var(--cour)}
+.phone .act{position:absolute;right:10px;bottom:16px;z-index:4;display:flex;flex-direction:column;gap:12px;align-items:center}
+.phone .act button{background:none;border:0;color:#fff;font:700 11px var(--cour);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.phone .act button b{font-size:22px;line-height:1}
+.phone .act .liked b{color:var(--red)}
+.phone .z{position:absolute;top:0;bottom:0;z-index:2;width:35%}
+.phone .z.p{left:0}.phone .z.n{right:0}
+.phone .ps{position:absolute;inset:0;display:none;place-items:center;z-index:5;color:#fff;font:400 54px var(--anton)}
+.phone.pause .ps{display:grid}
+.rlist{list-style:none;margin:0;padding:0;border-top:3px solid var(--paper)}
+.rlist button{width:100%;display:grid;grid-template-columns:50px 1fr auto;gap:16px;align-items:center;background:none;border:0;border-bottom:1px solid rgba(238,233,224,.25);color:var(--paper);padding:18px 0;text-align:left;cursor:pointer}
+.rlist em{font:400 30px var(--anton);font-style:normal;color:#5c5852}
+.rlist b{font:400 26px/1 var(--anton);text-transform:uppercase;letter-spacing:.02em}
+.rlist span{font-size:13.5px;color:#bdb7ad}
+.rlist button[aria-current=true] em{color:var(--red)}
+.feedh{margin:90px 0 26px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.feedh h3{margin:0;font-style:normal;font-weight:400;font-size:clamp(40px,5vw,72px);line-height:.9;font-family:var(--anton);text-transform:uppercase}
+.feedh p{margin:0;max-width:460px;color:#bdb7ad}
+.feed{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:900px}
+.post{position:relative;aspect-ratio:1;overflow:hidden;background:#151515;display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.post img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.post .lb{position:relative;z-index:1;font:700 10.5px var(--cour);letter-spacing:.16em;text-transform:uppercase;color:#bdb7ad}
+.post .tt{position:relative;z-index:1;font-style:normal;font-weight:400;font-size:clamp(20px,2.5vw,34px);line-height:.95;font-family:var(--anton);text-transform:uppercase;color:#fff}
+.post.ph::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 60%)}
+.post.ph .lb,.post.ph .tt{z-index:2}
+.post.red{background:var(--red)}.post.red .lb{color:#ffd8d4}
+.post.pap{background:var(--paper)}.post.pap .tt{color:var(--ink)}.post.pap .lb{color:var(--mut)}
+.post.tape{background:var(--tape)}.post.tape .tt{color:var(--ink)}.post.tape .lb{color:#5c4a08}
+
+/* ---- R5 free week ---- */
+.fw{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.fw figure{margin:0;position:relative;background:#111;aspect-ratio:4/5;overflow:hidden}
+.fw figure img{width:100%;height:100%;object-fit:cover}
+.fw figure .tp{position:absolute;left:18px;bottom:22px;pointer-events:none}
+.form{display:grid;gap:18px}
+.f{display:grid;gap:7px;font:700 12px var(--cour);letter-spacing:.14em;text-transform:uppercase}
+.f input{border:0;border-bottom:2px solid var(--ink);background:transparent;padding:10px 2px;font:400 22px var(--cour);letter-spacing:0;text-transform:none;border-radius:0}
+.f input:focus{outline:none;border-bottom-color:var(--red)}
+.f small{font:700 12px var(--cour);letter-spacing:.04em;text-transform:none;color:var(--red);min-height:1em}
+.f small.ok{color:var(--mut)}
+.f.bad input{border-bottom-color:var(--red)}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chips button{border:1.5px solid var(--ink);background:none;padding:11px 14px;cursor:pointer;font:700 13px var(--cour);letter-spacing:.12em;text-transform:uppercase}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.done{padding:26px;background:var(--ink);color:var(--paper)}
+.done b{display:block;font:400 48px/1 var(--anton);text-transform:uppercase;margin:8px 0 10px}
+.done .tp{margin-top:18px}
+
+/* ---- footer: the ring ---- */
+.foot{background:var(--ink);color:var(--paper);padding:110px var(--side) 130px;position:relative;overflow:hidden}
+.foot .big{font-style:normal;font-weight:400;font-size:clamp(90px,19vw,320px);line-height:.8;font-family:var(--anton);text-transform:uppercase;letter-spacing:-.005em}
+.foot .big b{color:var(--red);font-weight:400}
+.fg{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:60px;border-top:2px solid var(--paper);padding-top:26px}
+.fg h4{margin:0 0 12px;font:700 11px var(--cour);letter-spacing:.18em;text-transform:uppercase;color:#bdb7ad}
+.fg p,.fg a{margin:0;display:block;font-size:15px;text-decoration:none;line-height:1.7}
+.fg a:hover{color:var(--tape)}
+.fine2{margin-top:50px;font:400 12px/1.6 var(--cour);color:#8f897f;max-width:900px}
+
+.toast{position:fixed;left:50%;bottom:96px;z-index:95;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:13px 18px;font:700 13px var(--cour);max-width:90vw;transition:transform .4s var(--ease),opacity .3s;box-shadow:4px 4px 0 var(--red)}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.netw{position:fixed;left:50%;top:78px;z-index:95;transform:translate(-50%,-12px);opacity:0;pointer-events:none;background:var(--tape);color:var(--ink);padding:9px 14px;font:700 11px var(--cour);letter-spacing:.12em;text-transform:uppercase;transition:transform .4s var(--ease),opacity .3s}
+.netw.on{transform:translate(-50%,0);opacity:1}
+[data-up]{opacity:0;transform:translateY(30px)}
+
+/* ---- sizes ---- */
+@media (max-width:1100px){
+  .bout{grid-template-columns:1fr 1fr;gap:14px 18px;padding:30px 0}
+  .bout .a{text-align:left}.bout .b{text-align:right}
+  .bout .vs{grid-column:1/-1;grid-row:2}
+  .bout .a,.bout .b{font-size:clamp(30px,8vw,64px)}
+  .cls{grid-template-columns:90px 1fr 140px;grid-template-areas:"t n b" "t s b"}
+  .cls .tm{grid-area:t}.cls>div:nth-child(2){grid-area:n}.cls .sp{grid-area:s}.cls .tp{grid-area:b}
+  .rl{grid-template-columns:300px 1fr;gap:36px}
+  .fg{grid-template-columns:1fr 1fr}
+}
+/* stacked first screen: phones and portrait tablets (JS adds .stk and places HARDER on the photo's foot) */
+.stk .bar .pres,.stk .bar nav{display:none}
+.stk .mk{display:inline-block}
+.stk .blk{left:var(--side);right:var(--side);top:var(--top0);bottom:auto;height:var(--phH)}
+.stk .blk img{object-position:60% 25%}
+.stk .blk .vig{background:linear-gradient(0deg,rgba(5,5,5,.75),rgba(5,5,5,0) 45%)}
+.stk .hl{font-size:var(--F);top:var(--hlT)}
+.stk .pline{display:none}
+.stk .hl.on-blk{clip-path:inset(0 0 var(--cutB) 0)}
+.stk .hl.off-blk{clip-path:inset(var(--cutT) 0 0 0)}
+.stk .sub{top:var(--subT);bottom:auto;width:auto;right:var(--side)}
+.stk .tot{top:var(--totT);bottom:auto;left:var(--side);right:var(--side);background:none;border-top:3px double var(--ink);border-bottom:1.5px solid var(--ink)}
+.stk .tot div{color:var(--ink);border-right:1.5px solid var(--ink);padding:8px 8px 7px;gap:3px;font-size:clamp(8.5px,1.5vw,11px);letter-spacing:.1em}.stk .tot div:first-child{padding-left:0}.stk .tot div:last-child{border-right:0}
+.stk .tot b{color:var(--ink);font-size:clamp(20px,4.6vw,34px)}.stk .tot b.rd{color:var(--red)}
+.stk .blk .fine{left:16px;top:16px}
+.stk .clock{right:calc(var(--side) + 10px);top:calc(var(--top0) + 10px)}
+.stk .clock.dock{top:70px;right:var(--side)}
+.clock.dock{z-index:55}
+.stk .hero{min-height:0}
+@media (max-width:760px){
+  :root{--side:16px}
+  .bar{padding-top:14px}.bar .rule{margin-top:12px}.bar .logo{font-size:24px}
+  .stk .sub h2{font-size:24px;margin-bottom:6px}.stk .sub p{font-size:13.5px;max-width:none}.tapes{margin-top:12px;gap:10px}
+  .stk .blk .fine{display:none}
+  .rnd{padding:110px var(--side) 90px}
+  .rh{grid-template-columns:1fr;gap:8px;margin-bottom:36px}.rh .no{grid-row:auto;font-size:72px}.rh p{grid-column:1}
+  .bout{gap:12px;padding:26px 0}
+  .bout .a,.bout .b{font-size:clamp(30px,10vw,48px)}
+  .cls{grid-template-columns:70px 1fr;grid-template-areas:"t n" "t s" "b b";gap:10px 16px}
+  .cls .tm{font-size:26px}.cls h3{font-size:24px}
+  .cls .tp{justify-self:start}
+  .days button{padding:10px 11px;font-size:11px}.days button small{font-size:18px}
+  .rl{grid-template-columns:1fr;gap:34px}
+  .phone{max-width:320px;margin:0 auto;width:100%}
+  .feed{gap:4px}.post{padding:10px}.post .lb{font-size:8.5px}
+  .fw{grid-template-columns:1fr;gap:34px}.fw figure{aspect-ratio:4/3}
+  .fg{grid-template-columns:1fr 1fr;gap:24px}
+  .foot{padding:80px var(--side) 120px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-up]{opacity:1;transform:none}}
+</style>
+<link rel="stylesheet" href="assets/fonts/ironhaus/fonts.css">
+</head>
+<body>
+<div class="paper" aria-hidden="true"></div>
+
+<header class="bar" id="bar">
+  <div class="row"><a class="logo" href="#top" aria-label="Ironhaus, back to top">IRON<b>HAUS</b></a><span class="pres">Presents · Boxing &amp; strength · Williamsburg, Brooklyn</span>
+    <nav id="nav" aria-label="Rounds"><a href="#floor">The floor</a><a href="#classes">Classes</a><a href="#reels">Reels</a><a href="#free">Free week</a></nav>
+    <button class="mk" id="mk" aria-expanded="false" aria-controls="mnav">Menu</button></div>
+  <div class="rule"></div>
+</header>
+<nav class="mnav" id="mnav" aria-label="Menu"><a href="#floor"><small>R2</small>The floor</a><a href="#classes"><small>R3</small>Classes</a><a href="#reels"><small>R4</small>Reels</a><a href="#free"><small>R5</small>Free week</a></nav>
+
+<main id="top">
+<section class="hero" id="hero" data-round="1" data-name="The poster">
+  <div class="blk" id="blk"><img src="assets/ironhaus/p-hero.webp" alt="A boxer in red gloves, guard up, in a dark gym" width="2560" height="1706" fetchpriority="high" data-sizes="(max-width:760px) 180vw, 70vw"><div class="vig"></div>
+    <div class="fine">Open today<b id="today">5 AM – 11 PM</b>5 min from Bedford Av (L)</div>
+    </div>
+  <div class="tot" id="tot"><div><b data-n="40">40</b>Classes a week</div><div><b data-n="12">12</b>Coaches</div><div><b>5 AM</b>Doors open</div><div><b class="rd">Free</b>Your first week</div></div>
+  <div class="pline" id="pline" aria-hidden="true"><span>Round 1 · The poster</span><span class="lv">● Live</span></div>
+  <h1 class="hl off-blk" aria-label="Hit harder."><span class="l"><span class="w">Hit</span></span><span class="l"><span class="w">harder<span class="r">.</span></span></span></h1>
+  <div class="hl on-blk" aria-hidden="true"><span class="l"><span class="w">Hit</span></span><span class="l"><span class="w">harder<span class="r">.</span></span></span></div>
+  <div class="sub" id="sub"><h2>Recover smarter.</h2><p>Coach-led boxing and strength classes, an open gym from 5 AM, and a recovery room with a sauna and cold plunge.</p>
+    <div class="tapes"><a class="tp" href="#free">Claim your free week <em>→</em></a><a class="tp wt" href="#reels">Watch the reels</a></div></div>
+  <div class="clock" id="clock" aria-hidden="true"><div class="lab"><span>Round</span><span class="lamps"><i class="g"></i><i id="lampR"></i></span></div>
+    <div class="dig"><span class="rw"><small>Rd</small><svg id="dR" viewBox="0 0 60 100"></svg></span><svg id="dM" viewBox="0 0 60 100"></svg><span class="colon"><i></i><i></i></span><svg id="dS1" viewBox="0 0 60 100"></svg><svg id="dS2" viewBox="0 0 60 100"></svg></div>
+    <div class="capn">Round <b id="capR">1</b> · <span id="capN">The poster</span></div></div>
+</section>
+
+<section class="rnd" id="floor" data-round="2" data-name="The floor">
+  <div class="rh"><span class="no">02</span><span class="cap tag">Round 2 · The floor</span><h2 data-slam>The undercard.</h2>
+    <p>An old Williamsburg warehouse: 12,000 sq ft, two rings, 14 racks and a recovery room. Five bouts we win for you every day.</p></div>
+  <div class="card">
+    <div class="bout" data-up><div class="a">Strength</div><div class="vs"><span class="vsb">vs.</span><div class="ph ld"><img src="assets/ironhaus/p-deadlift.webp" alt="A lifter setting up a heavy deadlift" width="1800" height="1200" loading="lazy" data-sizes="(max-width:760px) 92vw, 38vw"><div class="info"><b>14 racks, zero waiting</b>Strength floor · open 5 AM</div></div></div><div class="b"><s>Waiting</s></div></div>
+    <div class="bout" data-up><div class="a">Boxing</div><div class="vs"><span class="vsb">vs.</span><div class="ph ld"><img src="assets/ironhaus/p-ring.webp" alt="A full-size boxing ring and a heavy bag" width="1800" height="1201" loading="lazy" data-sizes="(max-width:760px) 92vw, 38vw"><div class="info"><b>Two full-size rings</b>Boxing basics to fight conditioning</div></div></div><div class="b"><s>Crowds</s></div></div>
+    <div class="bout" data-up><div class="a">Sparring</div><div class="vs"><span class="vsb">vs.</span><div class="ph ld"><img src="assets/ironhaus/p-spar.webp" alt="Two boxers sparring under the warehouse skylights" width="1800" height="1201" loading="lazy" data-sizes="(max-width:760px) 92vw, 38vw"><div class="info"><b>Friday sparring, coached</b>Headgear on, a coach in the corner</div></div></div><div class="b"><s>Guesswork</s></div></div>
+    <div class="bout" data-up><div class="a">Conditioning</div><div class="vs"><span class="vsb">vs.</span><div class="ph ld"><img src="assets/ironhaus/p-ropes.webp" alt="An athlete working battle ropes against a brick wall" width="1800" height="1202" loading="lazy" data-sizes="(max-width:760px) 92vw, 38vw"><div class="info"><b>30 seconds. All out.</b>Fight conditioning, Tuesday 6 PM</div></div></div><div class="b"><s>Excuses</s></div></div>
+    <div class="bout" data-up><div class="a">Recovery</div><div class="vs"><span class="vsb">vs.</span><div class="ph ld"><img src="assets/ironhaus/p-plate.webp" alt="A barbell resting on the gym floor in hard light" width="1800" height="1201" loading="lazy" data-sizes="(max-width:760px) 92vw, 38vw"><div class="info"><b>Sauna and cold plunge</b>Mobility + sauna with Coach Ana</div></div></div><div class="b"><s>Soreness</s></div></div>
+  </div>
+</section>
+
+<section class="rnd" id="classes" data-round="3" data-name="Classes">
+  <div class="rh"><span class="no">03</span><span class="cap tag">Round 3 · Classes</span><h2 data-slam>This week's card.</h2>
+    <p>Pick a day, grab a spot. Each box is one spot: black is taken, red is yours. Sample schedule for the concept.</p></div>
+  <div class="days" id="days" role="group" aria-label="Day"></div>
+  <div class="board" id="board" aria-live="polite"></div>
+  <div class="mine" id="mine" hidden></div>
+</section>
+
+<section class="rnd dk" id="reels" data-round="4" data-name="Reels">
+  <div class="rh"><span class="no">04</span><span class="cap tag" style="color:var(--ink)">Round 4 · Launch content</span><h2 data-slam>Reels that fill classes.</h2>
+    <p>Short, punchy and planned before opening day. Tap the right side to skip, the left to go back, hold to pause.</p></div>
+  <div class="rl">
+    <div class="phone" id="reel" aria-label="Reel player">
+      <div class="bars" id="bars"></div>
+      <div class="who"><i>IH</i>ironhaus.bk</div>
+      <div id="frames"></div>
+      <div class="z p" data-dir="-1"></div><div class="z n" data-dir="1"></div>
+      <div class="capt" id="capt"></div>
+      <div class="act"><button id="like" aria-pressed="false"><b>♥</b><span id="lk">2.4k</span></button><button data-demo="Comments open on the real account. (Concept)"><b>💬</b>186</button><button data-demo="Share sheet on the real app. (Concept)"><b>↗</b>Share</button></div>
+      <div class="ps" aria-hidden="true">❚❚</div>
+    </div>
+    <div><ul class="rlist" id="rlist"></ul></div>
+  </div>
+  <div class="feedh"><h3 data-slam>The first nine posts.</h3><p>Photos, quotes and offers in a rhythm, so the grid looks like a brand on day one.</p></div>
+  <div class="feed" id="feed">
+    <div class="post ph" data-up><img src="assets/ironhaus/p-boxer-640.webp" alt="" loading="lazy" width="640" height="427"><span class="lb">Post 1</span><span class="tt">Doors open 5 AM</span></div>
+    <div class="post pap" data-up><span class="lb">Post 2 · Quote</span><span class="tt">"Strength is a skill. We teach it."</span></div>
+    <div class="post ph" data-up><img src="assets/ironhaus/p-coach-640.webp" alt="" loading="lazy" width="640" height="427"><span class="lb">Post 3</span><span class="tt">Meet Coach Marcus</span></div>
+    <div class="post ph" data-up><img src="assets/ironhaus/p-spar-640.webp" alt="" loading="lazy" width="640" height="427"><span class="lb">Reel</span><span class="tt">Friday sparring</span></div>
+    <div class="post red" data-up><span class="lb">Opening offer</span><span class="tt">First week free. No card.</span></div>
+    <div class="post ph" data-up><img src="assets/ironhaus/p-ropes-640.webp" alt="" loading="lazy" width="640" height="427"><span class="lb">Post 6</span><span class="tt">Conditioning, but make it hurt</span></div>
+    <div class="post ph" data-up><img src="assets/ironhaus/p-dumbbell-640.webp" alt="" loading="lazy" width="640" height="427"><span class="lb">Carousel</span><span class="tt">5 lifts every beginner should learn</span></div>
+    <div class="post tape" data-up><span class="lb">Post 8</span><span class="tt">40+ classes a week</span></div>
+    <div class="post ph" data-up><img src="assets/ironhaus/p-deadlift-640.webp" alt="" loading="lazy" width="640" height="427"><span class="lb">Post 9</span><span class="tt">Your first PR is waiting</span></div>
+  </div>
+</section>
+
+<section class="rnd" id="free" data-round="5" data-name="Free week">
+  <div class="rh"><span class="no">05</span><span class="cap tag">Round 5 · No card needed</span><h2 data-slam>Your first week is free.</h2>
+    <p>Every class, the open gym and the recovery room. Leave your number and a coach texts you to set up your first session.</p></div>
+  <div class="fw">
+    <figure class="ld" data-up><img src="assets/ironhaus/p-coach.webp" alt="A coach working the pads with a fighter in the ring" width="1800" height="1200" loading="lazy" data-sizes="(max-width:760px) 92vw, 46vw"><span class="tp rd">Coach Dani · Boxing basics</span></figure>
+    <form class="form" id="fwf" novalidate data-up>
+      <label class="f">Your name<input name="n" autocomplete="given-name" placeholder="First name is fine"><small></small></label>
+      <label class="f">Mobile<input name="m" type="tel" inputmode="tel" autocomplete="tel" placeholder="(718) 555-0142"><small></small></label>
+      <div class="f" role="group" aria-labelledby="gl"><span id="gl">What are you here for?</span><div class="chips" id="goal"><button type="button" data-v="Boxing" aria-pressed="false">Boxing</button><button type="button" data-v="Strength" aria-pressed="false">Strength</button><button type="button" data-v="Both" aria-pressed="false">Both</button></div><small id="goalE"></small></div>
+      <div class="f" role="group" aria-labelledby="tl"><span id="tl">Best time to train</span><div class="chips" id="when"><button type="button" data-v="Mornings" aria-pressed="false">Mornings</button><button type="button" data-v="Lunch" aria-pressed="false">Lunch</button><button type="button" data-v="Evenings" aria-pressed="false">Evenings</button></div><small></small></div>
+      <div><button class="tp bk" id="fwGo" type="submit">Start my week <em>→</em></button></div>
+      <div id="fwOut" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot" data-round="6" data-name="The bell">
+  <div class="big">Iron<b>haus</b></div>
+  <div class="fg">
+    <div><h4>Find us</h4><p>Williamsburg, Brooklyn, NY</p><p>5 min from the Bedford Av L stop</p></div>
+    <div><h4>Hours</h4><p>Mon–Fri · 5 AM – 11 PM</p><p>Sat–Sun · 7 AM – 8 PM</p></div>
+    <div><h4>Rounds</h4><a href="#floor">The floor</a><a href="#classes">Book a class</a><a href="#free">Free week</a></div>
+    <div><h4>Say hi</h4><a href="#" data-demo="Opens the member app on a real site. (Concept)">Member app</a><a href="#" data-demo="Calls the gym on a real site. (Concept)">(718) 555-0142</a><a href="#" data-demo="Opens Instagram on a real site. (Concept)">@ironhaus.bk</a></div>
+  </div>
+  <p class="fine2">© Ironhaus · a fictional Brooklyn gym · sample content. Photos: Unsplash (Chris Kendall, Temple Noble Art, Wade Austin Ellis, Eser GOAT, Ken Mathiasen, Kirill Bogomolov, Andrii Solok, Brett Jordan and others), printed in black and white for the concept. Site and launch content concept by CTRL STUDIO.</p>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="netw" id="netw" role="status"></div>
+<script type="module" src="assets/ironhaus.js"></script>
+</body>
+</html>

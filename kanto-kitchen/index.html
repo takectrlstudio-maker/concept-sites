@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanto Kitchen · Lutong bahay, all day (concept)</title>
+<meta name="description" content="A restaurant website concept by CTRL STUDIO for a fictional Filipino kitchen.">
+<link rel="preload" as="image" href="assets/kanto-kitchen/cut/dish-sinigang.webp" fetchpriority="high">
+<style>
+:root{--cr:#FFF4E0;--cr2:#F8E6C4;--ink:#1E1611;--red:#B3261E;--red2:#8E1B15;--mus:#F2B33D;--mute:#6f6155;--line:#E3CFA8;--ok:#1C8A4B;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--cr);color:var(--ink);font:400 16px/1.55 'Rubik',system-ui,sans-serif}
+img{display:block;max-width:100%;height:auto}a{color:inherit}button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.disp{font-family:'Bowlby One',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:-.01em}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- buttons: an order stamp that presses into its shadow, label rolls on hover ---------- */
+.btn{--bg:var(--mus);--fg:var(--ink);position:relative;display:inline-flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:12px;padding:13px 20px;background:var(--bg);color:var(--fg);font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:translate .15s,box-shadow .15s,background .2s}
+.btn .r{display:block;overflow:hidden;height:1.3em;line-height:1.3em}
+.btn .r span{display:block;transition:translate .35s cubic-bezier(.7,0,.2,1)}
+.btn .r span:after{content:attr(data-t);display:block}
+.btn:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--ink)}
+.btn:hover .r span{translate:0 -1.3em}
+.btn:active{translate:4px 4px;box-shadow:0 0 0 var(--ink);transition-duration:.05s}
+.btn.dk{--bg:var(--ink);--fg:var(--mus);box-shadow:4px 4px 0 var(--red)}.btn.dk:hover{box-shadow:6px 6px 0 var(--red)}
+.btn.ol{--bg:var(--cr)}
+.btn i{font-style:normal;transition:rotate .3s}.btn:hover i{rotate:-12deg}
+.btn:focus-visible,.add:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+/* ---------- header: striped awning + hand-painted signboard ---------- */
+/* the awning is part of the sticky header now, so the header keeps one shape while scrolling (Ian, 20 Dec 2026: "consistent across scrolling and cleaner") */
+.awning{height:16px;background:repeating-linear-gradient(90deg,var(--red) 0 44px,var(--cr) 44px 88px);position:relative;z-index:2}
+.awning:after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:radial-gradient(circle at 22px 0,var(--red) 21px,transparent 22px) 0 0/88px 14px,radial-gradient(circle at 66px 0,var(--cr) 21px,transparent 22px) 0 0/88px 14px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+header{position:sticky;top:0;z-index:30;background:var(--cr);border-bottom:2px solid var(--ink);transition:box-shadow .3s}
+header.sc{box-shadow:0 8px 24px rgba(30,22,17,.12)}
+header .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;height:68px;padding-top:8px}
+header .m-progress{position:absolute;top:auto;bottom:-2px;height:3px;background:var(--red);z-index:3}
+header nav{display:flex;gap:6px}
+header nav a{position:relative;text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px;transition:background .2s}
+header nav a:after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:3px;background:var(--red);border-radius:3px;scale:0 1;transform-origin:0 50%;transition:scale .3s}
+header nav a:hover:after,header nav a.on:after{scale:1 1}
+.sign{text-decoration:none;text-align:center;background:var(--red);color:var(--cr);padding:4px 18px 5px;border-radius:9px;border:3px solid var(--ink);box-shadow:inset 0 0 0 3px var(--mus);line-height:1;position:relative;z-index:4;transition:translate .25s}
+.sign:hover{translate:0 -1px}
+.sign b{display:block;font:400 18px/1 'Bowlby One';letter-spacing:.02em;white-space:nowrap}
+.sign small{display:block;line-height:1;margin-top:1px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mus)}
+.hr{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.tray{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:8px 12px 8px 14px;font-weight:700;cursor:pointer;transform-origin:50% -18px;box-shadow:3px 3px 0 var(--ink)}
+.tray small{display:block;font:500 10px var(--mono);letter-spacing:.1em;color:var(--mute);text-align:left}
+.tray b{display:grid;place-items:center;min-width:26px;height:26px;border-radius:99px;background:var(--red);color:#fff;font-size:13px}
+.tray.bump{animation:swing .9s cubic-bezier(.34,1.56,.64,1)}
+@keyframes swing{20%{rotate:9deg}45%{rotate:-6deg}70%{rotate:3deg}}
+.burger{display:none;border:2px solid var(--ink);background:var(--mus);border-radius:10px;width:46px;height:42px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.burger i{display:block;width:20px;height:2.5px;background:var(--ink);margin:4px auto;border-radius:2px;transition:translate .3s,rotate .3s,opacity .2s}
+.burger[aria-expanded=true] i:nth-child(1){translate:0 6.5px;rotate:45deg}.burger[aria-expanded=true] i:nth-child(2){opacity:0}.burger[aria-expanded=true] i:nth-child(3){translate:0 -6.5px;rotate:-45deg}
+.mnav{position:fixed;left:12px;right:12px;top:calc(var(--hdh,80px) + 8px);z-index:29;background:var(--ink);color:var(--cr);border-radius:16px;padding:14px;display:grid;gap:6px;transform-origin:50% 0;rotate:x -90deg;opacity:0;pointer-events:none;transition:rotate .5s cubic-bezier(.34,1.3,.64,1),opacity .25s;perspective:600px}
+.mnav.on{rotate:x 0deg;opacity:1;pointer-events:auto}
+.mnav a{font:400 28px 'Bowlby One';text-transform:uppercase;text-decoration:none;padding:8px 10px;border-bottom:1px dashed #4a3a2e;display:flex;justify-content:space-between}
+.mnav a span{color:var(--mus);font:500 14px 'Rubik'}
+
+/* ---------- hero: the turo-turo counter ---------- */
+.hero{position:relative;padding:44px 0 0;text-align:center;overflow:hidden;background:radial-gradient(circle at 1px 1px,rgba(179,38,30,.12) 1.5px,transparent 2px) 0 0/22px 22px}
+.st{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:5px 14px;font-weight:700;font-size:14px}
+.st i{width:9px;height:9px;border-radius:99px;background:#2FB866;box-shadow:0 0 0 4px rgba(47,184,102,.25);animation:blink 2s infinite}.st.cl i{background:#aaa;box-shadow:none;animation:none}
+@keyframes blink{50%{box-shadow:0 0 0 7px rgba(47,184,102,0)}}
+.hero h1{margin:10px auto 14px;font-size:clamp(62px,12.4vw,182px);line-height:.84;color:var(--red);position:relative}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ln{display:inline-block}
+/* the bowl is the O */
+.bowlo{position:relative;display:inline-block;width:.8em;height:.8em;margin:0 .03em;vertical-align:-.02em}
+.bowlo .in{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 .035em var(--ink),.05em .06em 0 .035em var(--ink)}
+.bowlo img{width:100%;height:100%;object-fit:cover;object-position:52% 52%;scale:1.42;animation:turn 50s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+.bowlo:before,.bowlo:after{content:"";position:absolute;left:30%;bottom:88%;width:.08em;height:.5em;border-radius:99px;background:linear-gradient(transparent,rgba(120,90,60,.35));filter:blur(3px);animation:steam 3.2s ease-in-out infinite}
+.bowlo:after{left:58%;animation-delay:-1.6s;height:.42em}
+@keyframes steam{0%{translate:0 .1em;opacity:0;scale:1 .6}40%{opacity:1}100%{translate:.06em -.25em;opacity:0;scale:1.4 1.1}}
+/* split-flap order board */
+.flapb{display:inline-flex;align-items:center;gap:12px;margin-top:14px;padding:8px 10px 8px 16px;background:var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--red);font-size:clamp(15px,1.7vw,22px)}
+.fl-l{font:400 12px 'Bowlby One',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mus)}
+@media (max-width:560px){.flapb{font-size:12.5px;gap:8px;padding:7px 8px 7px 10px}.fl-l{font-size:9.5px}}
+@media (prefers-reduced-motion:reduce){.bowlo img,.bowlo:before,.bowlo:after{animation:none}}
+.hero h1 .k{color:var(--ink)}
+.hh{position:relative;max-width:900px;margin:0 auto}
+.stamp{position:absolute;right:0;top:6%;width:118px;height:118px;border-radius:50%;background:var(--mus);color:var(--ink);border:2px solid var(--ink);display:grid;place-items:center;font:400 15px/1.05 'Bowlby One';rotate:14deg;box-shadow:3px 3px 0 var(--ink);letter-spacing:0;text-transform:uppercase}
+.hero .lede{max-width:520px;margin:0 auto 22px;font-size:18px;color:var(--mute)}
+.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.counter{position:relative;margin-top:46px;background:linear-gradient(#3a2a1f,var(--ink));padding:0 0 18px;border-top:8px solid var(--red2)}
+.counter:before{content:"";position:absolute;inset:0 0 auto;height:64%;background:linear-gradient(100deg,rgba(255,255,255,.1),rgba(255,255,255,0) 30%,rgba(255,255,255,.07) 60%,rgba(255,255,255,0));pointer-events:none;z-index:2}
+.counter .lab{position:absolute;left:50%;top:-22px;translate:-50% 0;z-index:3;background:var(--mus);border:2px solid var(--ink);padding:4px 14px;font:400 14px 'Bowlby One';text-transform:uppercase;border-radius:8px;white-space:nowrap}
+.trays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:34px 0 4px;color:var(--cr);text-align:left}
+.ct{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center;position:relative}
+.bowl{position:relative;width:118px;height:118px;border-radius:50%;overflow:hidden;border:5px solid var(--cr);box-shadow:0 14px 26px rgba(0,0,0,.45);transition:scale .5s cubic-bezier(.34,1.56,.64,1),rotate .8s}
+.bowl img{width:100%;height:100%;object-fit:cover}
+.ct:hover .bowl{scale:1.07;rotate:-8deg}
+.ct h3{margin:0;font:400 19px/1.05 'Bowlby One';text-transform:uppercase;color:var(--mus)}
+.ct p{margin:3px 0 8px;font-size:13.5px;opacity:.75}
+.ct .row{display:flex;align-items:center;gap:12px}.ct .pr{font-weight:700;font-size:17px}
+.ct canvas{inset:-30px auto auto -10px;width:140px;height:110px}
+
+.add{position:relative;border:2px solid var(--ink);background:var(--mus);color:var(--ink);border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:translate .12s,box-shadow .12s,background .2s}
+.add:hover{translate:-1px -1px;box-shadow:3px 3px 0 var(--ink)}.add:active{translate:2px 2px;box-shadow:0 0 0 var(--ink)}
+.add.in{background:var(--ok);color:#fff}
+.add.pop{animation:addPop .45s cubic-bezier(.34,1.56,.64,1)}@keyframes addPop{40%{scale:1.18}}
+.counter .add{border-color:var(--cr);box-shadow:2px 2px 0 var(--red)}
+
+.tick{background:var(--mus);border-block:2px solid var(--ink);overflow:hidden;white-space:nowrap;padding:10px 0;font:400 16px 'Bowlby One';text-transform:uppercase}
+.tick div{display:inline-block;animation:tk 34s linear infinite}@keyframes tk{to{transform:translateX(-50%)}}
+
+section{padding:72px 0}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+.sh h2{margin:0;font-size:clamp(38px,5.4vw,66px);line-height:.92}.sh p{margin:0;max-width:400px;color:var(--mute)}
+
+/* ---------- menu: carinderia price board ---------- */
+.board{background:var(--ink);color:var(--cr);border-radius:20px;padding:30px clamp(18px,4vw,44px) 36px;border:10px solid #5a3b25;box-shadow:inset 0 0 0 2px #2c2018,0 20px 40px rgba(30,22,17,.2);position:relative}
+.board:before{content:"";position:absolute;left:50%;top:-34px;width:160px;height:26px;translate:-50% 0;border:2px solid #5a3b25;border-bottom:0;border-radius:80px 80px 0 0}
+.board .sh h2{color:var(--mus)}.board .sh p{color:#cdbfae}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.cats button{border:2px solid var(--cr);background:none;color:var(--cr);border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;rotate:-1deg;transition:rotate .3s,background .2s,color .2s}
+.cats button:nth-child(even){rotate:1.2deg}.cats button:hover{rotate:0deg}
+.cats button[aria-pressed=true]{background:var(--mus);border-color:var(--mus);color:var(--ink)}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:46px}
+.dish{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px dashed #4a3a2e}
+.dish .th{width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid var(--cr);transition:scale .4s cubic-bezier(.34,1.56,.64,1)}
+.dish .th img{width:100%;height:100%;object-fit:cover}
+.dish:hover .th{scale:1.12}
+.dish .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
+.dish h3{margin:0;font:700 17px/1.2 'Rubik';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dish .ld{flex:1;border-bottom:2px dotted #6b5847;translate:0 -4px;min-width:20px}
+.dish .pr{font:400 18px 'Bowlby One';color:var(--mus)}
+.dish p{margin:2px 0 0;font-size:13.5px;color:#bfb09e}
+.dish em{font-style:normal;font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.board .add{border-color:var(--cr);box-shadow:2px 2px 0 var(--red)}
+
+/* ---------- reserve: a reservation slip ---------- */
+.res{display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;align-items:center}
+.photo{position:relative;background:#fff;padding:12px 12px 52px;border:2px solid var(--ink);rotate:-3deg;box-shadow:8px 8px 0 var(--ink)}
+.photo img{aspect-ratio:4/3.4;object-fit:cover;width:100%}
+.photo span{position:absolute;left:16px;bottom:14px;font:400 20px 'Bowlby One';text-transform:uppercase}
+.photo:before{content:"";position:absolute;left:50%;top:-14px;width:110px;height:28px;translate:-50% 0;rotate:3deg;background:rgba(242,179,61,.85)}
+.slip{position:relative;background:#fff;border:2px solid var(--ink);border-radius:4px;padding:26px 26px 26px 46px;display:flex;flex-direction:column;gap:16px}
+.slip:before{content:"";position:absolute;left:18px;top:10px;bottom:10px;border-left:2px dashed var(--line)}
+.slip:after{content:"";position:absolute;left:-9px;top:0;bottom:0;width:16px;background:radial-gradient(circle at 0 50%,var(--cr) 6px,transparent 7px) 0 0/16px 22px}
+.slip h3{margin:0;font:400 30px 'Bowlby One';text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.slip h3 small{font:500 12px var(--mono);color:var(--mute);letter-spacing:.08em}
+.lb{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:6px;display:block}
+.stp{display:flex;align-items:center;gap:14px}.stp button{width:42px;height:42px;border-radius:10px;border:2px solid var(--ink);background:var(--cr);font-size:20px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:translate .1s,box-shadow .1s}.stp button:active{translate:2px 2px;box-shadow:none}.stp b{font-size:22px;min-width:90px;text-align:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{border:2px solid var(--line);background:var(--cr);border-radius:8px;padding:8px 12px;font-weight:500;cursor:pointer;transition:border-color .2s,background .2s,scale .3s cubic-bezier(.34,1.56,.64,1)}
+.chips button:hover:not(:disabled){border-color:var(--ink)}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--mus);scale:1.05}.chips button:disabled{opacity:.4;text-decoration:line-through;cursor:default}
+.field{display:flex;flex-direction:column;gap:6px}.field input,.field select{font:400 16px 'Rubik';padding:12px;border:2px solid var(--ink);border-radius:8px;background:var(--cr)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- branches: jeepney route signboards ---------- */
+.branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.br{position:relative;border-radius:16px;padding:4px;background:linear-gradient(135deg,#e9e4dc,#8f8a83 40%,#f5f1ea 55%,#7d7871);box-shadow:0 14px 28px rgba(30,22,17,.18);transition:translate .4s cubic-bezier(.34,1.56,.64,1)}
+.br:hover{translate:0 -6px}
+.br .in{background:var(--c,#1d5fa8);color:#fff;border-radius:12px;padding:18px 18px 16px;height:100%;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.br .in:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(90deg,var(--mus) 0 14px,var(--red) 14px 28px)}
+.br .rt{font:700 11px var(--mono);letter-spacing:.18em;opacity:.85;margin-top:6px}
+.br h3{margin:0;font:400 30px/1 'Bowlby One';text-transform:uppercase;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.br p{margin:0;font-size:14px;opacity:.9}
+.br .st{align-self:flex-start;font-size:12.5px;padding:3px 10px;border-color:#fff;color:var(--ink)}
+.br a{margin-top:6px;align-self:flex-start;color:#fff;font-weight:700;text-decoration:none;border-bottom:2px solid var(--mus)}
+.dlv{display:flex;gap:10px;flex-wrap:wrap}.dlv a{display:flex;align-items:center;gap:8px;border-radius:10px;padding:11px 16px;text-decoration:none;font-weight:700;color:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);transition:translate .12s,box-shadow .12s}.dlv a:active{translate:3px 3px;box-shadow:none}
+
+/* ---------- footer: the receipt ---------- */
+footer{background:var(--red);padding:60px 0 120px;margin-top:30px;position:relative}
+footer:before{content:"";position:absolute;left:0;right:0;top:-1px;height:14px;background:radial-gradient(circle at 22px 0,var(--cr) 21px,transparent 22px) 0 0/44px 14px}
+.rcpt{max-width:420px;margin:0 auto;background:#fffdf8;color:var(--ink);padding:28px 26px 34px;font:400 14px/1.6 var(--mono);box-shadow:0 20px 40px rgba(0,0,0,.25);-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;rotate:-1deg}
+.rcpt .t{text-align:center;font:400 26px 'Bowlby One';color:var(--red);margin-bottom:2px}
+.rcpt .c{text-align:center;color:var(--mute);font-size:12px}
+.rcpt hr{border:0;border-top:2px dashed #cbbda5;margin:14px 0}
+.rcpt a,.rcpt .l{display:flex;justify-content:space-between;gap:10px;text-decoration:none}
+.rcpt a span{flex:1;border-bottom:1px dotted #bbb;translate:0 -5px}
+.rcpt a:hover{color:var(--red)}
+.rcpt .tot{font-weight:700;font-size:16px}
+.rcpt .bc{height:42px;margin-top:14px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 7px,transparent 7px 9px,var(--ink) 9px 10px,transparent 10px 13px)}
+
+/* ---------- tray sheet ---------- */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(30,22,17,.5);opacity:0;pointer-events:none;transition:opacity .3s}.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:70;left:50%;bottom:0;width:min(520px,100%);max-height:88vh;transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);background:var(--cr);border-radius:22px 22px 0 0;display:flex;flex-direction:column;border:2px solid var(--ink);border-bottom:0}
+.sheet{visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}.sheet.on{transform:translate(-50%,0);visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sh2{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 10px}.sh2 h3{margin:0;font:400 24px 'Bowlby One';text-transform:uppercase}
+.x{border:2px solid var(--ink);background:#fff;border-radius:8px;width:36px;height:36px;font-size:22px;cursor:pointer;line-height:1}
+.sb{overflow:auto;padding:0 20px 10px;display:flex;flex-direction:column;gap:14px}
+.li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.li b{font-weight:500}.q{display:flex;align-items:center;gap:6px}.q button{width:28px;height:28px;border-radius:8px;border:2px solid var(--ink);background:none;cursor:pointer;line-height:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;border-radius:7px;padding:10px;font-weight:700;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--mus)}
+.sf{padding:14px 20px 92px;border-top:2px solid var(--ink);background:#fff}
+.tt{display:flex;justify-content:space-between;font-size:15px}.tt.b{font-size:20px;font-weight:700;margin:6px 0 12px}
+.sf .btn{width:100%;justify-content:center}
+.done{text-align:center;padding:22px 16px 30px;background:#fff;border:2px dashed var(--ink);border-bottom:0;border-radius:14px 14px 0 0;font-family:var(--mono)}.done .n{font:400 64px/1 'Bowlby One';color:var(--red)}
+
+@media (max-width:980px){.trays{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(270px,80%);overflow-x:auto;scroll-snap-type:x mandatory;padding-left:4px;padding-right:4px;scrollbar-width:none}.ct{scroll-snap-align:start}}
+@media (max-width:900px){header .wrap{grid-template-columns:auto 1fr auto;height:62px}header nav{display:none}.sign{justify-self:center}.burger{display:block}.menu{grid-template-columns:minmax(0,1fr)}.res,.branches{grid-template-columns:minmax(0,1fr)}.photo{max-width:420px;margin:0 auto}.stamp{right:-2%;top:-14%;width:92px;height:92px;font-size:12px}}
+@media (min-width:901px){.mnav{display:none}}
+@media (max-width:560px){.wrap{padding:0 16px}.awning{height:10px}.sign{padding:5px 12px 6px}.sign b{font-size:15px}.sign small{font-size:9px;letter-spacing:.1em}.tray small{display:none}.tray{padding:7px 9px}.hero{padding-top:30px}.stamp{right:-6px;top:-34px;width:70px;height:70px;font-size:10.5px}.sign small{display:none}header .wrap{height:60px;padding-top:6px}.ct{grid-template-columns:92px 1fr}.bowl{width:92px;height:92px}.dish{grid-template-columns:52px 1fr auto;gap:10px}.dish .th{width:52px;height:52px}.dish p{display:none}.dish .nm{flex-wrap:wrap;gap:2px 8px}.dish h3{font-size:15.5px;white-space:normal}.dish .ld{display:none}.dish .pr{font-size:15px}.two{grid-template-columns:1fr}.slip{padding-left:38px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.scr{position:relative;max-width:460px;height:112px;margin:0 0 22px;border-radius:14px;background:var(--mus);border:2px dashed var(--ink)}
+.scr-in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 20px;color:var(--ink)}
+.scr-in b{font:400 20px 'Bowlby One';text-transform:uppercase}.scr-in small{opacity:.7}
+.scr canvas{border-radius:12px}
+
+/* ---------- flavour slider hero (MotionSites "Blendy" pattern: flat colour flood, giant word, cut-out dish, panel wipe) ---------- */
+.fls{position:relative;height:calc(100svh - var(--hdh,86px));min-height:460px;max-height:1100px;overflow:hidden;background:var(--fls-c,#8DB26F);color:#fff;outline:0;--sh:0 1px 6px rgba(70,40,10,.22);transition:background .6s}
+.fls-stage{position:absolute;inset:0;user-select:none;touch-action:pan-y}
+.fls-slide{position:absolute;inset:0;overflow:hidden}
+.fls-slide[hidden]{display:none}
+.fls-frame{position:absolute;left:var(--fx);top:var(--fy);width:calc(1440 * var(--u));height:calc(900 * var(--u))}
+.fls-l{position:absolute;inset:0;will-change:transform}
+.fls-wsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fls-word{font-family:'Bowlby One',sans-serif;fill:#fff;letter-spacing:-.01em}
+.fls-sh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(55,30,8,.34),rgba(55,30,8,.12) 70%,transparent);filter:blur(calc(6 * var(--u)))}
+.fls-hero{position:absolute;display:block}
+.fls-hero img,.fls-pc img{display:block;width:100%;height:auto;pointer-events:none}
+.fls-hero.spin img{animation:fls-spin 90s linear infinite}
+@keyframes fls-spin{to{rotate:360deg}}
+.fls-pc{position:absolute;display:block}
+.fls-pc>span{display:block;rotate:var(--r);animation:fls-bob var(--d) ease-in-out var(--dl) infinite alternate;filter:drop-shadow(0 calc(10 * var(--u)) calc(12 * var(--u)) rgba(60,30,5,.25))}
+@keyframes fls-bob{from{translate:0 calc(-7 * var(--u));rotate:calc(var(--r) - 3deg)}to{translate:0 calc(7 * var(--u));rotate:calc(var(--r) + 3deg)}}
+.fls-blur .fls-pc>span{filter:blur(calc(9 * var(--u)))}
+.fls-off .fls-pc>span,.fls-off .fls-hero img{animation-play-state:paused}
+.fls-ui{position:absolute;inset:0;z-index:5;pointer-events:none;text-shadow:var(--sh)}
+.fls-ui a,.fls-ui button{pointer-events:auto}
+.fls-tl{position:absolute;left:32px;top:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.fls-tl .st{text-shadow:none;color:var(--ink);border-color:var(--ink)}
+.fls-h1{margin:0;font:400 17px/1.05 'Bowlby One';text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+/* the dish names and "Reserve a table" sit on one line through their middles (Ian, 20 Dec 2026) */
+.fls-tabs{position:absolute;left:50%;translate:-50% -50%;top:42px;display:flex;gap:44px;align-items:center}
+.fls-tabs button{background:none;border:0;color:#fff;font:600 18px Rubik,system-ui,sans-serif;padding:6px 0;cursor:pointer;opacity:.82;transition:opacity .3s}
+.fls-tabs button[aria-selected="true"],.fls-tabs button:hover{opacity:1}
+.fls-ul{position:absolute;left:0;bottom:-2px;height:2px;border-radius:2px;background:#fff;transition:translate .6s cubic-bezier(.65,0,.35,1),width .6s cubic-bezier(.65,0,.35,1)}
+.fls-tr{position:absolute;right:32px;top:42px;translate:0 -50%;color:#fff;font:600 16px Rubik,system-ui,sans-serif;text-decoration:none;border-bottom:1.5px solid rgba(255,255,255,.6);padding-bottom:2px}
+.fls-info{position:absolute;left:32px;bottom:76px;display:grid;gap:16px;justify-items:start;max-width:320px}
+.fls-txt{display:grid;gap:4px}
+.fls-txt b{font:400 22px/1.05 'Bowlby One';text-transform:uppercase}
+.fls-pr{font:700 18px Rubik,system-ui,sans-serif}
+.fls-ds{font:400 15px/1.35 Rubik,system-ui,sans-serif;opacity:.92}
+.fls-txt .in{animation:fls-in .6s cubic-bezier(.22,.8,.3,1) both}
+.fls-txt .in+.in{animation-delay:.06s}.fls-txt .in+.in+.in{animation-delay:.12s}
+@keyframes fls-in{from{opacity:0;translate:0 10px}}
+.fls-cta{display:inline-flex;gap:10px;align-items:center;background:#fff;color:var(--ink);text-shadow:none;font:700 16px Rubik,system-ui,sans-serif;letter-spacing:.02em;padding:14px 24px;border-radius:99px;text-decoration:none;box-shadow:0 10px 30px rgba(60,30,5,.2);transition:translate .25s,box-shadow .25s}
+.fls-cta:hover{translate:0 -2px;box-shadow:0 14px 34px rgba(60,30,5,.28)}
+.fls-cta i{font-style:normal;transition:translate .25s}.fls-cta:hover i{translate:3px 0}
+.fls-arr{position:absolute;right:26px;bottom:76px;display:flex;gap:6px}
+.fls-arr button{width:52px;height:52px;display:grid;place-items:center;background:none;border:1.5px solid rgba(255,255,255,.55);border-radius:50%;color:#fff;cursor:pointer;transition:background .25s,border-color .25s}
+.fls-arr button:hover{background:rgba(255,255,255,.16);border-color:#fff}
+.fls-arr svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fls-ui>*{transition:opacity .8s,translate .8s cubic-bezier(.22,.8,.3,1)}
+.fls:not(.fls-ready) .fls-ui>*{opacity:0}
+.hero-c{padding-top:0;background:none}.hero-c .counter{margin-top:0}
+@media (max-width:820px),(orientation:portrait){
+  .fls{height:calc(100svh - var(--hdh,70px));min-height:560px}
+  .fls-tl{left:16px;top:14px}.fls-h1{font-size:13px}
+  .fls-tr{right:16px;top:18px;font-size:13px}
+  .fls-tabs{top:auto;bottom:236px;gap:18px}.fls-tabs button{font-size:14px;white-space:nowrap}
+  .fls-info{left:16px;right:16px;bottom:76px;max-width:none;justify-items:center;text-align:center;gap:12px}
+  .fls-txt{justify-items:center}.fls-txt b{font-size:17px}.fls-ds{display:none}.fls-pr{font-size:15px}
+  .fls-cta{padding:12px 22px;font-size:14.5px}
+  .fls-arr{left:6px;right:6px;bottom:auto;top:44%;justify-content:space-between;pointer-events:none}
+  .fls-arr button{width:42px;height:42px;background:rgba(255,255,255,.12)}
+}
+@media (prefers-reduced-motion:reduce){.fls-hero.spin img,.fls-pc>span{animation:none}}
+</style>
+<link rel="stylesheet" href="assets/motion.css">
+<link rel="stylesheet" href="assets/lab.css">
+<style>:root{--m-cur:#B3261E;--m-cur-ink:#fff}</style>
+<script src="assets/motion.js" defer></script>
+<script src="assets/lab.js" defer></script>
+<script src="assets/flavour.js" defer></script>
+<style>
+/* ===== Organized hero (Ian, 10 Dec 2026): top row never collides, a dark layer under the dish text ===== */
+.fls-ui:before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(0deg,rgba(30,18,6,.55),rgba(30,18,6,0));pointer-events:none}
+.fls-ui:after{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(180deg,rgba(30,18,6,.28),rgba(30,18,6,0));pointer-events:none}
+.fls-ui>*{z-index:1}
+.fls-ds{opacity:1}
+@media (min-width:901px) and (max-width:1240px){.fls-tabs{gap:26px}.fls-tabs button{font-size:16px}}
+@media (max-width:600px){.fls-tr{display:none}}
+@media (max-width:380px){#hd .sign{zoom:.82}}
+</style>
+<style id="wmk-css">.wmk{display:inline-block;overflow:visible;flex:none}.wmk-t{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.wmk .a{transition:opacity .3s ease}.wmk .b{opacity:0;transform-box:fill-box;transform-origin:center}.wmk .b.s{transform:scale(.2)}.wmk .b.r{transform:rotate(-150deg) scale(.55)}.wmk .b.f{transform:scale(.2)}.wmk .b.g{transform:scale(.15);transform-origin:left center}.wmk .b.w{transform:scaleY(0);transform-origin:center top}.wmk .b.d{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:1}.wmk.on .a{opacity:0}.wmk.on .b{opacity:1;transform:none;transition:opacity .35s ease calc(.2s + var(--i,0) * .12s),transform .8s cubic-bezier(.2,.9,.25,1.15) calc(.2s + var(--i,0) * .12s)}.wmk.on .b.d{stroke-dashoffset:0;transition:stroke-dashoffset .75s cubic-bezier(.6,0,.2,1) calc(.25s + var(--i,0) * .16s)}@media (prefers-reduced-motion:reduce){.wmk .a,.wmk .b{transition:none!important}}
+/* "Today at the counter" sits inside its own section, never under the hero (Ian, 10 Dec 2026) */
+.hero-c .counter{padding-top:58px}
+.hero-c .counter .lab{top:16px}
+</style>
+<link rel="stylesheet" href="assets/fonts/kanto-kitchen/fonts.css">
+</head>
+<body data-cursor="dot">
+<a class="sr" href="#menu">Skip to the menu</a>
+<header id="hd"><div class="awning" aria-hidden="true"></div><div class="wrap">
+  <nav aria-label="Main"><a href="#menu">Menu</a><a href="#reserve">Reserve</a><a href="#branches">Branches</a></nav>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><i></i><i></i><i></i></button>
+  <a class="sign" href="#"><b><!--wmk:kanto-kitchen-a--><svg class="wmk" viewBox="0 -2276 19272 3208" style="width:9.410em;height:1.566em;vertical-align:-0.455em" aria-hidden="true" focusable="false"><defs><clipPath id="wmk-kanto-kitchen-a-t4"><path d="M-99999 683H99999V99999H-99999Z"/></clipPath><clipPath id="wmk-kanto-kitchen-a-b4"><path d="M-99999 -99999H99999V683H-99999Z"/></clipPath></defs><g transform="scale(1 -1)" fill="currentColor"><path transform="translate(0 0)" d="M115 1360 112 1446Q112 1501 123 1514Q150 1515 225.5 1515.0Q301 1515 356 1514L497 1512Q536 1515 610.0 1515.0Q684 1515 704 1495Q699 1251 699 915L734 909Q749 948 788.5 1026.0Q828 1104 834 1117L845 1141Q849 1150 881.5 1218.5Q914 1287 948.0 1372.5Q982 1458 1021 1507Q1091 1508 1191.5 1508.0Q1292 1508 1426.0 1504.5Q1560 1501 1627 1501Q1342 986 1222 788L1245 751Q1286 700 1424.0 460.0Q1562 220 1624 119L1648 80Q1692 7 1692.0 -3.0Q1692 -13 1686 -21H1680Q1624 -19 1589.5 -19.0Q1555 -19 1499 -21H1050Q896 267 730 604Q722 524 706 226V213L708 -14Q696 -32 603 -32L582 -31H528L245 -33H153Q125 -33 113 -12L110 -9V143L112 300V865Z"/><path transform="translate(1687 0)" d="M1697 -11Q1696 -24 1642 -24H1550L1488 -25H1427L1330 -26Q1185 -26 1089 -19Q1086 -18 1082 -7L1077 14Q1068 117 1030 213L602 209Q598 192 576.0 108.0Q554 24 543 -19Q533 -29 448 -29L423 -28H365L105 -34H75L47 -35H-23Q-30 -28 -38 -17Q62 329 233 841L256 912H255L282 995Q295 1035 356.5 1217.0Q418 1399 433.5 1452.0Q449 1505 452 1507H618L973 1512L1069 1507L1148 1512Q1208 1512 1208 1488Q1308 1209 1475.0 685.0Q1642 161 1663 96L1677 46Q1684 19 1697 -11ZM707 535 748 534 987 535Q972 654 964 710L926 881Q866 1146 864.0 1151.0Q862 1156 860.5 1160.5Q859 1165 858.0 1166.5Q857 1168 855.5 1172.0Q854 1176 852.5 1177.5Q851 1179 849 1182Q842 1194 820 1203Q793 1197 659 601L648 535Z"/><path transform="translate(3367 0)" d="M1627 700 1626 633V263L1628 87V37L1629 -10Q1623 -18 1580 -18H1554L1240 -22Q1040 -22 942 -21Q927 -5 833 270L642 777L606 772L605 670V399L609 128V16Q609 -29 589 -31Q490 -28 400 -28H369L218 -32H198L126 -34L123 -32Q90 -1 90 13V31L91 51L96 441Q96 1083 108 1412L110 1495Q110 1504 799 1511Q805 1507 817 1467V1470L823 1450Q897 1238 1003.0 963.5Q1109 689 1111 683L1145 685L1149 1500Q1149 1508 1295 1508L1546 1503H1620Q1627 1172 1627 700Z"/><path transform="translate(5135 0)" d="M1337 1135Q1337 1102 1330 1102Q1330 1102 968 1105Q966 1008 966.0 802.0Q966 596 967 516L971 -14Q966 -28 951 -29L740 -26L739 -27L673 -26H490Q416 -26 379 -27L362 -12Q361 -11 349 4Q349 92 356 395L367 927L365 952Q358 1051 351.5 1069.5Q345 1088 326.0 1089.5Q307 1091 298 1091L258 1089L10 1093Q-3 1119 -3 1210L-1 1298V1325Q-2 1485 -4 1496Q-2 1496 4 1494L1277 1505Q1316 1505 1326.0 1499.5Q1336 1494 1336 1479V1215Z"/><path transform="translate(8180 0)" d=""/><path transform="translate(8937 0)" d="M115 1360 112 1446Q112 1501 123 1514Q150 1515 225.5 1515.0Q301 1515 356 1514L497 1512Q536 1515 610.0 1515.0Q684 1515 704 1495Q699 1251 699 915L734 909Q749 948 788.5 1026.0Q828 1104 834 1117L845 1141Q849 1150 881.5 1218.5Q914 1287 948.0 1372.5Q982 1458 1021 1507Q1091 1508 1191.5 1508.0Q1292 1508 1426.0 1504.5Q1560 1501 1627 1501Q1342 986 1222 788L1245 751Q1286 700 1424.0 460.0Q1562 220 1624 119L1648 80Q1692 7 1692.0 -3.0Q1692 -13 1686 -21H1680Q1624 -19 1589.5 -19.0Q1555 -19 1499 -21H1050Q896 267 730 604Q722 524 706 226V213L708 -14Q696 -32 603 -32L582 -31H528L245 -33H153Q125 -33 113 -12L110 -9V143L112 300V865Z"/><path transform="translate(10624 0)" d="M103 107Q103 310 114 389Q114 824 126 1266Q123 1329 123 1393V1426Q119 1457 119.0 1481.0Q119 1505 124 1512Q338 1499 499.0 1499.0Q660 1499 720 1505Q722 1502 723 1488H716V1126L723 312Q723 303 726 297V295Q729 289 729 282L737 -9Q732 -20 719 -26H685L125 -35Q115 -30 99 -20L100 -3Z"/><path transform="translate(11507 0)" d="M1337 1135Q1337 1102 1330 1102Q1330 1102 968 1105Q966 1008 966.0 802.0Q966 596 967 516L971 -14Q966 -28 951 -29L740 -26L739 -27L673 -26H490Q416 -26 379 -27L362 -12Q361 -11 349 4Q349 92 356 395L367 927L365 952Q358 1051 351.5 1069.5Q345 1088 326.0 1089.5Q307 1091 298 1091L258 1089L10 1093Q-3 1119 -3 1210L-1 1298V1325Q-2 1485 -4 1496Q-2 1496 4 1494L1277 1505Q1316 1505 1326.0 1499.5Q1336 1494 1336 1479V1215Z"/><path transform="translate(12866 0)" d="M49 797Q73 1025 129 1140Q236 1362 448 1455Q637 1538 859 1538Q1231 1538 1402 1334Q1505 1213 1521 1033L1530 939Q1513 923 1315 923L1156 925H1143L1056 927L1032 926H1012Q984 926 969.5 1008.0Q955 1090 925.5 1116.5Q896 1143 857.0 1143.0Q818 1143 788.5 1129.0Q759 1115 740.0 1095.5Q721 1076 708 1040Q684 978 679.0 908.5Q674 839 674 753V729L670 628Q670 352 826 346Q866 346 882 360Q925 398 957 513Q964 537 974 552H1012L1058 551H1220L1269 552L1364 551H1422L1481 550H1521Q1533 549 1538 529L1535 496Q1526 378 1480 282Q1395 106 1212.5 20.5Q1030 -65 812 -65Q431 -65 240.0 160.0Q49 385 49 797Z"/><path transform="translate(14463 0)" d="M1564 342 1563 223Q1563 148 1565 -14Q1551 -33 1343.0 -33.0Q1135 -33 971 -27Q969 -25 952 -2V158L954 465Q954 510 944.0 518.0Q934 526 883 526H869Q774 526 719 517V377L717 -10Q702 -26 466 -26H418Q214 -26 121 -20Q102 -14 102 122L108 343L118 1239V1287Q119 1302 119.0 1391.5Q119 1481 130 1505H135Q201 1503 232 1503H344L465 1505H503Q673 1505 701 1466Q715 1446 715 1405L712 1280V1233L706 1035Q706 1013 709 977H771L796 976H876Q920 976 966 983V1220L967 1294V1363L966 1379V1430Q966 1489 971.5 1502.0Q977 1515 1000 1515L1020 1514H1085L1301 1520Q1559 1520 1559 1479V1408L1560 1384L1559 1332V1177L1564 539Q1564 523 1562 497V449Q1562 417 1564 365Z"/><path transform="translate(16158 0)" d="M114 1238 109 1501Q110 1501 116 1498Q876 1511 1261 1512Q1265 1510 1267 1506V1224Q1267 1183 1265 1157Q1260 1141 1206 1141H1199Q957 1141 695 1149Q695 1140 692.5 1117.0Q690 1094 689 1084L684 1046Q679 1008 677 914L987 921Q1067 923 1103 923H1119Q1180 923 1199.0 919.5Q1218 916 1218 899L1217 891V867L1222 610L1221 609V610Q917 595 735 595H688V353L1231 370Q1276 370 1288 357Q1287 331 1287 283L1294 11Q1294 -14 1272 -18L940 -15Q842 -15 550 -22L386 -26Q212 -32 128 -32L125 -30H126Q116 -20 107 -11V24L113 1093Z"/><path transform="translate(17505 0)" d="M1627 700 1626 633V263L1628 87V37L1629 -10Q1623 -18 1580 -18H1554L1240 -22Q1040 -22 942 -21Q927 -5 833 270L642 777L606 772L605 670V399L609 128V16Q609 -29 589 -31Q490 -28 400 -28H369L218 -32H198L126 -34L123 -32Q90 -1 90 13V31L91 51L96 441Q96 1083 108 1412L110 1495Q110 1504 799 1511Q805 1507 817 1467V1470L823 1450Q897 1238 1003.0 963.5Q1109 689 1111 683L1145 685L1149 1500Q1149 1508 1295 1508L1546 1503H1620Q1627 1172 1627 700Z"/><g transform="translate(6494 0)"><path clip-path="url(#wmk-kanto-kitchen-a-b4)" d="M610 760Q610 759 609 755V752Q605 710 605.0 658.0Q605 606 613.5 548.0Q622 490 641.5 432.0Q661 374 702 338Q746 300 800.5 300.0Q855 300 892.5 315.5Q930 331 955.5 355.0Q981 379 1000 420Q1048 529 1048 758Q1048 991 994.5 1084.5Q941 1178 833 1178Q779 1178 738.5 1152.0Q698 1126 677.5 1098.0Q657 1070 635.5 979.0Q614 888 614 811ZM35 752 37 774Q49 899 69.0 995.5Q89 1092 134 1176Q241 1361 432.5 1456.5Q624 1552 845.5 1552.0Q1067 1552 1248 1463Q1356 1410 1417 1329Q1534 1183 1571.0 1060.0Q1608 937 1608 776Q1608 418 1460 230L1414 169Q1321 61 1151.0 2.5Q981 -56 814 -58Q528 -58 345 62Q35 263 35 752Z"/><path class="a" clip-path="url(#wmk-kanto-kitchen-a-t4)" d="M610 760Q610 759 609 755V752Q605 710 605.0 658.0Q605 606 613.5 548.0Q622 490 641.5 432.0Q661 374 702 338Q746 300 800.5 300.0Q855 300 892.5 315.5Q930 331 955.5 355.0Q981 379 1000 420Q1048 529 1048 758Q1048 991 994.5 1084.5Q941 1178 833 1178Q779 1178 738.5 1152.0Q698 1126 677.5 1098.0Q657 1070 635.5 979.0Q614 888 614 811ZM35 752 37 774Q49 899 69.0 995.5Q89 1092 134 1176Q241 1361 432.5 1456.5Q624 1552 845.5 1552.0Q1067 1552 1248 1463Q1356 1410 1417 1329Q1534 1183 1571.0 1060.0Q1608 937 1608 776Q1608 418 1460 230L1414 169Q1321 61 1151.0 2.5Q981 -56 814 -58Q528 -58 345 62Q35 263 35 752Z"/></g><g transform="translate(6494 0)"><path class="b s" fill="#F2B33D" d="M-28 651H1671V808H-28Z"/></g><g transform="translate(6494 0)"><path class="b d" style="--i:1" d="M507 934Q397 1080 507 1225T507 1517" stroke="currentColor" stroke-width="118" stroke-linecap="round" fill="none" opacity=".85" pathLength="1"/></g><g transform="translate(6494 0)"><path class="b d" style="--i:2" d="M822 934Q711 1080 822 1225T822 1517" stroke="currentColor" stroke-width="118" stroke-linecap="round" fill="none" opacity=".85" pathLength="1"/></g><g transform="translate(6494 0)"><path class="b d" style="--i:3" d="M1136 934Q1026 1080 1136 1225T1136 1517" stroke="currentColor" stroke-width="118" stroke-linecap="round" fill="none" opacity=".85" pathLength="1"/></g></g></svg><span class="wmk-t">KANTO KITCHEN</span><!--/wmk--></b><small>Lutong bahay · since 2012</small></a>
+  <div class="hr"><button class="tray" id="trayBtn" aria-label="Open your tray"><span><small>ORDER SLIP</small>Tray</span><b id="trayN">0</b></button></div>
+</div><div class="m-progress"></div></header>
+<nav class="mnav" id="mnav" aria-label="Mobile"><a href="#menu">Menu <span>6 dishes</span></a><a href="#reserve">Reserve <span>tables for 1–20</span></a><a href="#branches">Branches <span>3 in Metro Manila</span></a></nav>
+<main>
+<section class="fls" data-flavour aria-roledescription="carousel" aria-label="Today's dishes" tabindex="-1">
+  <script type="application/json">{"frame":[1440,900],"autoplay":4200,"wordMax":320,"wordY":318,"slides":[{"key":"sinigang","tab":"Sinigang","word":"SINIGANG","color":"#8DB26F","name":"Sinigang na hipon","price":"₱280","desc":"Sour tamarind broth, shrimp, kangkong.","hero":{"src":"assets/kanto-kitchen/cut/dish-sinigang.webp","w":881,"h":881,"x":485,"y":300,"width":470,"spin":true},"shadow":[738,555,520,520],"pieces":[{"src":"assets/kanto-kitchen/cut/piece-egg1.webp","w":251,"h":211,"x":318,"y":186,"width":150,"rot":-12,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":1000,"y":236,"width":140,"rot":18,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-egg2.webp","w":193,"h":268,"x":300,"y":520,"width":112,"rot":14,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":1188,"y":480,"width":132,"rot":-24,"mirror":true,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-egg1.webp","w":251,"h":211,"x":984,"y":618,"width":118,"rot":28,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":-30,"y":610,"width":280,"rot":10,"mirror":false,"layer":"corner"},{"src":"assets/kanto-kitchen/cut/piece-egg2.webp","w":193,"h":268,"x":1262,"y":26,"width":190,"rot":-20,"mirror":false,"layer":"corner"}]},{"key":"adobo","tab":"Adobo","word":"ADOBO","color":"#C58650","name":"Chicken adobo","price":"₱195","desc":"Soy, vinegar, garlic, braised low and slow.","hero":{"src":"assets/kanto-kitchen/cut/dish-adobo.webp","w":900,"h":517,"x":360,"y":330,"width":720},"shadow":[720,735,680,80],"pieces":[{"src":"assets/kanto-kitchen/cut/piece-egg2.webp","w":193,"h":268,"x":330,"y":168,"width":120,"rot":-14,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-egg1.webp","w":251,"h":211,"x":996,"y":214,"width":150,"rot":10,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":262,"y":520,"width":128,"rot":-20,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-egg1.webp","w":251,"h":211,"x":1200,"y":470,"width":128,"rot":-18,"mirror":true,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-egg2.webp","w":193,"h":268,"x":1000,"y":640,"width":104,"rot":24,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-egg1.webp","w":251,"h":211,"x":-20,"y":610,"width":270,"rot":0,"mirror":false,"layer":"corner"},{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":1270,"y":40,"width":200,"rot":30,"mirror":false,"layer":"corner"}]},{"key":"karekare","tab":"Kare-kare","word":"KARE-KARE","color":"#DDA63A","name":"Kare-kare","price":"₱320","desc":"Oxtail in peanut sauce, with bagoong.","hero":{"src":"assets/kanto-kitchen/cut/dish-karekare.webp","w":799,"h":791,"x":485,"y":300,"width":470,"spin":true},"shadow":[738,555,520,520],"pieces":[{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":332,"y":190,"width":140,"rot":-8,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-egg1.webp","w":251,"h":211,"x":992,"y":226,"width":140,"rot":12,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-orange.webp","w":212,"h":135,"x":282,"y":500,"width":150,"rot":-12,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":1196,"y":470,"width":138,"rot":20,"mirror":true,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-egg2.webp","w":193,"h":268,"x":996,"y":616,"width":104,"rot":-20,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-orange.webp","w":212,"h":135,"x":-30,"y":612,"width":280,"rot":8,"mirror":false,"layer":"corner"},{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":1262,"y":34,"width":200,"rot":-30,"mirror":false,"layer":"corner"}]},{"key":"ensalada","tab":"Ensalada","word":"ENSALADA","color":"#DE765A","name":"Ensaladang mangga","price":"₱110","desc":"Green mango, tomato, onion, bagoong.","hero":{"src":"assets/kanto-kitchen/cut/dish-ensalada.webp","w":739,"h":715,"x":485,"y":300,"width":470,"spin":true},"shadow":[738,555,520,520],"pieces":[{"src":"assets/kanto-kitchen/cut/piece-orange.webp","w":212,"h":135,"x":316,"y":196,"width":160,"rot":-14,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":996,"y":226,"width":140,"rot":16,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-orange.webp","w":212,"h":135,"x":276,"y":520,"width":142,"rot":18,"mirror":true,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-orange.webp","w":212,"h":135,"x":1192,"y":462,"width":150,"rot":-20,"mirror":false,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-lemon1.webp","w":172,"h":123,"x":990,"y":630,"width":120,"rot":-24,"mirror":true,"layer":"fruit"},{"src":"assets/kanto-kitchen/cut/piece-orange.webp","w":212,"h":135,"x":-30,"y":600,"width":290,"rot":6,"mirror":false,"layer":"corner"},{"src":"assets/kanto-kitchen/cut/piece-orange.webp","w":212,"h":135,"x":1258,"y":30,"width":210,"rot":-24,"mirror":false,"layer":"corner"}]}],"wordYm":262}</script>
+  <div class="fls-stage"></div>
+  <div class="fls-ui">
+    <h1 class="sr">Kanto Kitchen: lutong bahay, all day</h1>
+    <div class="fls-tabs" role="tablist" aria-label="Pick a dish"></div>
+    <a class="fls-tr" href="#reserve">Reserve a table</a>
+    <div class="fls-info"><div aria-live="polite" class="fls-txt"><b data-fls-name></b><span class="fls-pr" data-fls-price></span><span class="fls-ds" data-fls-desc></span></div><a class="fls-cta" href="#menu">Order for pick-up <i>→</i></a></div>
+    <div class="fls-arr"><button type="button" data-fls-prev aria-label="Previous dish"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M24 14H4M12 6l-8 8 8 8"/></svg></button><button type="button" data-fls-next aria-label="Next dish"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20M16 6l8 8-8 8"/></svg></button></div>
+  </div>
+</section>
+<div class="hero hero-c">
+  <div class="counter">
+    <span class="lab">Today at the counter</span>
+    <div class="wrap trays" data-stagger="up" id="trays"></div>
+  </div>
+</div>
+<div class="tick" aria-hidden="true"><div>★ Bestseller: Kare-kare ★ Free halo-halo for orders over ₱1,500 (sample promo) ★ Pick-up ready in 25 minutes ★ GCash · Maya · Cards ★ Bestseller: Kare-kare ★ Free halo-halo for orders over ₱1,500 (sample promo) ★ Pick-up ready in 25 minutes ★ GCash · Maya · Cards ★</div></div>
+
+<section id="menu"><div class="wrap">
+  <div class="board" data-reveal="up">
+    <div class="sh"><h2 class="disp" data-split="chars">The menu</h2><p>Real prices, updated the same day. Tap "Add" and it goes on your tray.</p></div>
+    <div class="cats" id="cats" role="group" aria-label="Filter the menu"><button aria-pressed="true" data-c="all">All</button><button aria-pressed="false" data-c="ulam">Ulam</button><button aria-pressed="false" data-c="soup">Sabaw</button><button aria-pressed="false" data-c="merienda">Merienda</button></div>
+    <div class="scr" data-reveal="up"><div class="scr-in"><b>Today's deal</b><span>Free halo-halo with any 2 ulam</span><small>Sample promo · show this at the counter</small></div><canvas data-scratch="✦ Scratch for today's deal ✦" tabindex="0" aria-label="Scratch card. Press Enter to reveal today's deal."></canvas></div>
+    <div class="menu" id="menuG"></div>
+  </div>
+</div></section>
+
+<section id="reserve" style="padding-top:10px"><div class="wrap res">
+  <div class="photo" data-reveal="pop"><img src="assets/kanto-kitchen/hall.webp" alt="A busy restaurant dining hall" loading="lazy" width="1200" height="900" data-sizes="(max-width:900px) 90vw, 40vw"><span>Maginhawa, Friday night</span></div>
+  <div class="slip" data-reveal="right">
+    <h3>Reserve a table <small>SLIP Nº 0428</small></h3>
+    <div><span class="lb">Guests</span><div class="stp"><button id="gm" aria-label="Fewer guests">−</button><b id="gN">4 guests</b><button id="gp" aria-label="More guests">+</button></div></div>
+    <div><span class="lb">Day</span><div class="chips" id="days"></div></div>
+    <div><span class="lb">Time</span><div class="chips" id="times"></div></div>
+    <div class="field"><span class="lb" style="margin:0">Name &amp; mobile</span><div class="two"><input id="rName" placeholder="Your name" autocomplete="name" aria-label="Your name"><input id="rMob" type="tel" inputmode="tel" placeholder="09XX XXX XXXX" aria-label="Mobile number"></div></div>
+    <div><button class="btn dk" id="resBtn">Reserve my table <i>✓</i></button></div>
+  </div>
+</div></section>
+
+<section id="branches" style="padding-top:20px"><div class="wrap">
+  <div class="sh"><h2 class="disp" data-split="chars">Branches</h2><p>Open/closed updates with your clock. Sample addresses.</p></div>
+  <div class="branches" data-stagger="pop">
+    <div class="br"><div class="in" style="--c:#1d5fa8"><span class="rt">ROUTE 01 · QUEZON CITY</span><h3>Maginhawa</h3><span class="st" data-h="10-22"><i></i><span></span></span><p>88 Maginhawa St. · 10 AM–10 PM</p><a href="#" data-demo="Opens Google Maps directions.">Directions →</a></div></div>
+    <div class="br"><div class="in" style="--c:#B3261E"><span class="rt">ROUTE 02 · PASIG</span><h3>Kapitolyo</h3><span class="st" data-h="10-21"><i></i><span></span></span><p>12 East Capitol Dr. · 10 AM–9 PM</p><a href="#" data-demo="Opens Google Maps directions.">Directions →</a></div></div>
+    <div class="br"><div class="in" style="--c:#1C7A45"><span class="rt">ROUTE 03 · TAGUIG</span><h3>BGC</h3><span class="st" data-h="11-23"><i></i><span></span></span><p>5th Ave. corner 26th St. · 11 AM–11 PM</p><a href="#" data-demo="Opens Google Maps directions.">Directions →</a></div></div>
+  </div>
+  <div style="margin-top:30px"><span class="lb">Prefer delivery?</span><div class="dlv"><a href="#" style="background:#D70F64" data-demo="Opens the restaurant on Foodpanda.">foodpanda</a><a href="#" style="background:#00B14F" data-demo="Opens the restaurant on GrabFood.">GrabFood</a></div></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <div class="rcpt" data-reveal="up">
+    <div class="t"><!--wmk:kanto-kitchen-c--><svg class="wmk" viewBox="0 -2276 19272 3208" style="width:9.410em;height:1.566em;vertical-align:-0.455em" aria-hidden="true" focusable="false"><defs><clipPath id="wmk-kanto-kitchen-c-t4"><path d="M-99999 683H99999V99999H-99999Z"/></clipPath><clipPath id="wmk-kanto-kitchen-c-b4"><path d="M-99999 -99999H99999V683H-99999Z"/></clipPath></defs><g transform="scale(1 -1)" fill="currentColor"><path transform="translate(0 0)" d="M115 1360 112 1446Q112 1501 123 1514Q150 1515 225.5 1515.0Q301 1515 356 1514L497 1512Q536 1515 610.0 1515.0Q684 1515 704 1495Q699 1251 699 915L734 909Q749 948 788.5 1026.0Q828 1104 834 1117L845 1141Q849 1150 881.5 1218.5Q914 1287 948.0 1372.5Q982 1458 1021 1507Q1091 1508 1191.5 1508.0Q1292 1508 1426.0 1504.5Q1560 1501 1627 1501Q1342 986 1222 788L1245 751Q1286 700 1424.0 460.0Q1562 220 1624 119L1648 80Q1692 7 1692.0 -3.0Q1692 -13 1686 -21H1680Q1624 -19 1589.5 -19.0Q1555 -19 1499 -21H1050Q896 267 730 604Q722 524 706 226V213L708 -14Q696 -32 603 -32L582 -31H528L245 -33H153Q125 -33 113 -12L110 -9V143L112 300V865Z"/><path transform="translate(1687 0)" d="M1697 -11Q1696 -24 1642 -24H1550L1488 -25H1427L1330 -26Q1185 -26 1089 -19Q1086 -18 1082 -7L1077 14Q1068 117 1030 213L602 209Q598 192 576.0 108.0Q554 24 543 -19Q533 -29 448 -29L423 -28H365L105 -34H75L47 -35H-23Q-30 -28 -38 -17Q62 329 233 841L256 912H255L282 995Q295 1035 356.5 1217.0Q418 1399 433.5 1452.0Q449 1505 452 1507H618L973 1512L1069 1507L1148 1512Q1208 1512 1208 1488Q1308 1209 1475.0 685.0Q1642 161 1663 96L1677 46Q1684 19 1697 -11ZM707 535 748 534 987 535Q972 654 964 710L926 881Q866 1146 864.0 1151.0Q862 1156 860.5 1160.5Q859 1165 858.0 1166.5Q857 1168 855.5 1172.0Q854 1176 852.5 1177.5Q851 1179 849 1182Q842 1194 820 1203Q793 1197 659 601L648 535Z"/><path transform="translate(3367 0)" d="M1627 700 1626 633V263L1628 87V37L1629 -10Q1623 -18 1580 -18H1554L1240 -22Q1040 -22 942 -21Q927 -5 833 270L642 777L606 772L605 670V399L609 128V16Q609 -29 589 -31Q490 -28 400 -28H369L218 -32H198L126 -34L123 -32Q90 -1 90 13V31L91 51L96 441Q96 1083 108 1412L110 1495Q110 1504 799 1511Q805 1507 817 1467V1470L823 1450Q897 1238 1003.0 963.5Q1109 689 1111 683L1145 685L1149 1500Q1149 1508 1295 1508L1546 1503H1620Q1627 1172 1627 700Z"/><path transform="translate(5135 0)" d="M1337 1135Q1337 1102 1330 1102Q1330 1102 968 1105Q966 1008 966.0 802.0Q966 596 967 516L971 -14Q966 -28 951 -29L740 -26L739 -27L673 -26H490Q416 -26 379 -27L362 -12Q361 -11 349 4Q349 92 356 395L367 927L365 952Q358 1051 351.5 1069.5Q345 1088 326.0 1089.5Q307 1091 298 1091L258 1089L10 1093Q-3 1119 -3 1210L-1 1298V1325Q-2 1485 -4 1496Q-2 1496 4 1494L1277 1505Q1316 1505 1326.0 1499.5Q1336 1494 1336 1479V1215Z"/><path transform="translate(8180 0)" d=""/><path transform="translate(8937 0)" d="M115 1360 112 1446Q112 1501 123 1514Q150 1515 225.5 1515.0Q301 1515 356 1514L497 1512Q536 1515 610.0 1515.0Q684 1515 704 1495Q699 1251 699 915L734 909Q749 948 788.5 1026.0Q828 1104 834 1117L845 1141Q849 1150 881.5 1218.5Q914 1287 948.0 1372.5Q982 1458 1021 1507Q1091 1508 1191.5 1508.0Q1292 1508 1426.0 1504.5Q1560 1501 1627 1501Q1342 986 1222 788L1245 751Q1286 700 1424.0 460.0Q1562 220 1624 119L1648 80Q1692 7 1692.0 -3.0Q1692 -13 1686 -21H1680Q1624 -19 1589.5 -19.0Q1555 -19 1499 -21H1050Q896 267 730 604Q722 524 706 226V213L708 -14Q696 -32 603 -32L582 -31H528L245 -33H153Q125 -33 113 -12L110 -9V143L112 300V865Z"/><path transform="translate(10624 0)" d="M103 107Q103 310 114 389Q114 824 126 1266Q123 1329 123 1393V1426Q119 1457 119.0 1481.0Q119 1505 124 1512Q338 1499 499.0 1499.0Q660 1499 720 1505Q722 1502 723 1488H716V1126L723 312Q723 303 726 297V295Q729 289 729 282L737 -9Q732 -20 719 -26H685L125 -35Q115 -30 99 -20L100 -3Z"/><path transform="translate(11507 0)" d="M1337 1135Q1337 1102 1330 1102Q1330 1102 968 1105Q966 1008 966.0 802.0Q966 596 967 516L971 -14Q966 -28 951 -29L740 -26L739 -27L673 -26H490Q416 -26 379 -27L362 -12Q361 -11 349 4Q349 92 356 395L367 927L365 952Q358 1051 351.5 1069.5Q345 1088 326.0 1089.5Q307 1091 298 1091L258 1089L10 1093Q-3 1119 -3 1210L-1 1298V1325Q-2 1485 -4 1496Q-2 1496 4 1494L1277 1505Q1316 1505 1326.0 1499.5Q1336 1494 1336 1479V1215Z"/><path transform="translate(12866 0)" d="M49 797Q73 1025 129 1140Q236 1362 448 1455Q637 1538 859 1538Q1231 1538 1402 1334Q1505 1213 1521 1033L1530 939Q1513 923 1315 923L1156 925H1143L1056 927L1032 926H1012Q984 926 969.5 1008.0Q955 1090 925.5 1116.5Q896 1143 857.0 1143.0Q818 1143 788.5 1129.0Q759 1115 740.0 1095.5Q721 1076 708 1040Q684 978 679.0 908.5Q674 839 674 753V729L670 628Q670 352 826 346Q866 346 882 360Q925 398 957 513Q964 537 974 552H1012L1058 551H1220L1269 552L1364 551H1422L1481 550H1521Q1533 549 1538 529L1535 496Q1526 378 1480 282Q1395 106 1212.5 20.5Q1030 -65 812 -65Q431 -65 240.0 160.0Q49 385 49 797Z"/><path transform="translate(14463 0)" d="M1564 342 1563 223Q1563 148 1565 -14Q1551 -33 1343.0 -33.0Q1135 -33 971 -27Q969 -25 952 -2V158L954 465Q954 510 944.0 518.0Q934 526 883 526H869Q774 526 719 517V377L717 -10Q702 -26 466 -26H418Q214 -26 121 -20Q102 -14 102 122L108 343L118 1239V1287Q119 1302 119.0 1391.5Q119 1481 130 1505H135Q201 1503 232 1503H344L465 1505H503Q673 1505 701 1466Q715 1446 715 1405L712 1280V1233L706 1035Q706 1013 709 977H771L796 976H876Q920 976 966 983V1220L967 1294V1363L966 1379V1430Q966 1489 971.5 1502.0Q977 1515 1000 1515L1020 1514H1085L1301 1520Q1559 1520 1559 1479V1408L1560 1384L1559 1332V1177L1564 539Q1564 523 1562 497V449Q1562 417 1564 365Z"/><path transform="translate(16158 0)" d="M114 1238 109 1501Q110 1501 116 1498Q876 1511 1261 1512Q1265 1510 1267 1506V1224Q1267 1183 1265 1157Q1260 1141 1206 1141H1199Q957 1141 695 1149Q695 1140 692.5 1117.0Q690 1094 689 1084L684 1046Q679 1008 677 914L987 921Q1067 923 1103 923H1119Q1180 923 1199.0 919.5Q1218 916 1218 899L1217 891V867L1222 610L1221 609V610Q917 595 735 595H688V353L1231 370Q1276 370 1288 357Q1287 331 1287 283L1294 11Q1294 -14 1272 -18L940 -15Q842 -15 550 -22L386 -26Q212 -32 128 -32L125 -30H126Q116 -20 107 -11V24L113 1093Z"/><path transform="translate(17505 0)" d="M1627 700 1626 633V263L1628 87V37L1629 -10Q1623 -18 1580 -18H1554L1240 -22Q1040 -22 942 -21Q927 -5 833 270L642 777L606 772L605 670V399L609 128V16Q609 -29 589 -31Q490 -28 400 -28H369L218 -32H198L126 -34L123 -32Q90 -1 90 13V31L91 51L96 441Q96 1083 108 1412L110 1495Q110 1504 799 1511Q805 1507 817 1467V1470L823 1450Q897 1238 1003.0 963.5Q1109 689 1111 683L1145 685L1149 1500Q1149 1508 1295 1508L1546 1503H1620Q1627 1172 1627 700Z"/><g transform="translate(6494 0)"><path clip-path="url(#wmk-kanto-kitchen-c-b4)" d="M610 760Q610 759 609 755V752Q605 710 605.0 658.0Q605 606 613.5 548.0Q622 490 641.5 432.0Q661 374 702 338Q746 300 800.5 300.0Q855 300 892.5 315.5Q930 331 955.5 355.0Q981 379 1000 420Q1048 529 1048 758Q1048 991 994.5 1084.5Q941 1178 833 1178Q779 1178 738.5 1152.0Q698 1126 677.5 1098.0Q657 1070 635.5 979.0Q614 888 614 811ZM35 752 37 774Q49 899 69.0 995.5Q89 1092 134 1176Q241 1361 432.5 1456.5Q624 1552 845.5 1552.0Q1067 1552 1248 1463Q1356 1410 1417 1329Q1534 1183 1571.0 1060.0Q1608 937 1608 776Q1608 418 1460 230L1414 169Q1321 61 1151.0 2.5Q981 -56 814 -58Q528 -58 345 62Q35 263 35 752Z"/><path class="a" clip-path="url(#wmk-kanto-kitchen-c-t4)" d="M610 760Q610 759 609 755V752Q605 710 605.0 658.0Q605 606 613.5 548.0Q622 490 641.5 432.0Q661 374 702 338Q746 300 800.5 300.0Q855 300 892.5 315.5Q930 331 955.5 355.0Q981 379 1000 420Q1048 529 1048 758Q1048 991 994.5 1084.5Q941 1178 833 1178Q779 1178 738.5 1152.0Q698 1126 677.5 1098.0Q657 1070 635.5 979.0Q614 888 614 811ZM35 752 37 774Q49 899 69.0 995.5Q89 1092 134 1176Q241 1361 432.5 1456.5Q624 1552 845.5 1552.0Q1067 1552 1248 1463Q1356 1410 1417 1329Q1534 1183 1571.0 1060.0Q1608 937 1608 776Q1608 418 1460 230L1414 169Q1321 61 1151.0 2.5Q981 -56 814 -58Q528 -58 345 62Q35 263 35 752Z"/></g><g transform="translate(6494 0)"><path class="b s" fill="#F2B33D" d="M-28 651H1671V808H-28Z"/></g><g transform="translate(6494 0)"><path class="b d" style="--i:1" d="M507 934Q397 1080 507 1225T507 1517" stroke="currentColor" stroke-width="118" stroke-linecap="round" fill="none" opacity=".85" pathLength="1"/></g><g transform="translate(6494 0)"><path class="b d" style="--i:2" d="M822 934Q711 1080 822 1225T822 1517" stroke="currentColor" stroke-width="118" stroke-linecap="round" fill="none" opacity=".85" pathLength="1"/></g><g transform="translate(6494 0)"><path class="b d" style="--i:3" d="M1136 934Q1026 1080 1136 1225T1136 1517" stroke="currentColor" stroke-width="118" stroke-linecap="round" fill="none" opacity=".85" pathLength="1"/></g></g></svg><span class="wmk-t">KANTO KITCHEN</span><!--/wmk--></div><div class="c">Lutong bahay since 2012 · 3 branches, Metro Manila<br>a fictional Filipino kitchen</div>
+    <hr>
+    <a href="#menu">Menu<span></span>06 items</a><a href="#reserve">Reserve a table<span></span>1–20 pax</a><a href="#branches">Branches<span></span>3</a><a href="#" data-demo="Opens the restaurant's Facebook page.">Facebook<span></span>↗</a><a href="#" data-demo="Opens the restaurant's Instagram.">Instagram<span></span>↗</a>
+    <hr>
+    <div class="l tot"><b>TOTAL</b><b>SALAMAT PO!</b></div>
+    <div class="bc" aria-hidden="true"></div>
+    <div class="c" style="margin-top:12px">© Kanto Kitchen · fictional brand · Photos: Unsplash<br>Site concept by CTRL STUDIO</div>
+  </div>
+</div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" aria-label="Your tray"><div class="sh2"><h3 id="sTitle">Your tray</h3><button class="x" id="sx" aria-label="Close">×</button></div><div class="sb" id="sb"></div><div class="sf" id="sf"></div></aside>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], peso = n => '₱' + n.toLocaleString('en-PH');
+  const D = [
+    ['adobo', 'Chicken adobo', 'Soy, vinegar, garlic, braised low and slow.', 195, 'ulam', 'curry', 'Bestseller'],
+    ['karekare', 'Kare-kare', 'Oxtail in peanut sauce, with bagoong.', 320, 'ulam', 'rice', ''],
+    ['sinigang', 'Sinigang na hipon', 'Sour tamarind broth, shrimp, kangkong.', 280, 'soup', 'ramen', 'Rainy-day pick'],
+    ['bulalo', 'Bulalo', 'Beef shank and marrow, slow-simmered.', 340, 'soup', 'curry', ''],
+    ['siomai', 'Pork siomai', '6 pieces, chili-garlic on the side.', 120, 'merienda', 'dumplings', ''],
+    ['ensalada', 'Ensaladang mangga', 'Green mango, tomato, onion, bagoong.', 110, 'merienda', 'salad', 'New']
+  ];
+  const img = (f, eager) => `<img src="assets/kanto-kitchen/${f}-640.webp" alt="" width="640" height="640"${eager ? '' : ' loading="lazy"'} decoding="async">`;
+  // the counter: three bestsellers you can add from the first screen
+  $('#trays').innerHTML = D.filter((d, i) => [0, 1, 2].includes(i)).map((d, i) => `<article class="ct" data-item="${d[0]}"><div class="bowl">${img(d[5], true)}</div>${i === 0 ? '<canvas data-particles="steam" data-x="40" data-y="70" data-n="10" aria-hidden="true"></canvas>' : ''}<div><h3>${d[1]}</h3><p>${d[2]}</p><div class="row"><span class="pr">${peso(d[3])}</span><button class="add" data-add="${d[0]}" aria-label="Add ${d[1]} to tray">Add</button></div></div></article>`).join('');
+  $('#menuG').innerHTML = D.map(d => `<article class="dish" data-item="${d[0]}" data-c="${d[4]}"><div class="th">${img(d[5])}</div><div style="min-width:0"><div class="nm"><h3>${d[1]}${d[6] ? `<em>${d[6]}</em>` : ''}</h3><span class="ld"></span><span class="pr">${peso(d[3])}</span></div><p>${d[2]}</p></div><button class="add" data-add="${d[0]}" aria-label="Add ${d[1]} to tray">Add</button></article>`).join('');
+  $('#cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; $$('#cats button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.dish').forEach(d => d.hidden = b.dataset.c !== 'all' && d.dataset.c !== b.dataset.c); };
+  // rolling button labels
+  $$('.btn').forEach(b => { const t = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (!t) return; const s = document.createElement('span'); s.className = 'r'; s.innerHTML = `<span data-t="${t.textContent.trim()}">${t.textContent.trim()}</span>`; b.replaceChild(s, t); });
+  // header: shadow on scroll, active link, mobile menu
+  const hd = $('#hd'), burger = $('#burger'), mnav = $('#mnav');
+  addEventListener('scroll', () => hd.classList.toggle('sc', scrollY > 40), { passive: true });
+  const setMenu = o => { mnav.classList.toggle('on', o); burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); };
+  burger.onclick = () => setMenu(burger.getAttribute('aria-expanded') !== 'true');
+  $$('#mnav a').forEach(a => a.onclick = () => setMenu(false));
+  const links = $$('header nav a');
+  const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  $$('section[id]').forEach(s => spy.observe(s));
+  // the hero is the screen minus the header (awning included), measured
+  const hdh = () => document.documentElement.style.setProperty('--hdh', $('.fls').offsetTop + 'px'); hdh(); addEventListener('resize', hdh);
+  // open now
+  const hr = new Date().getHours() + new Date().getMinutes() / 60;
+  $$('.br .st').forEach(s => { const [a, b] = s.dataset.h.split('-').map(Number), o = hr >= a && hr < b; s.classList.toggle('cl', !o); s.querySelector('span').textContent = o ? 'Open now' : 'Closed · opens ' + (a > 12 ? a - 12 + ' PM' : a + ' AM'); });
+  // tray
+  const tray = {}; let step = 0, mode = 'pick', slot = '';
+  const count = () => { const n = Object.values(tray).reduce((a, b) => a + b, 0), el = $('#trayN'), t = $('#trayBtn'); el.textContent = n; t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump'); };
+  const sub = () => Object.entries(tray).reduce((a, [k, q]) => a + D.find(d => d[0] === k)[3] * q, 0);
+  const label = k => $$(`[data-add="${k}"]`).forEach(b => { b.textContent = tray[k] ? '✓ ' + tray[k] : 'Add'; b.classList.toggle('in', !!tray[k]); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return; const k = b.dataset.add; tray[k] = (tray[k] || 0) + 1; count(); if (window.ctrlFly) ctrlFly(b.closest('[data-item]').querySelector('img'), $('#trayBtn')); label(k); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); });
+  const sheet = $('#sheet'), scrim = $('#scrim');
+  const open = () => { step = 0; paint(); sheet.classList.add('on'); scrim.classList.add('on'); }, close = () => { sheet.classList.remove('on'); scrim.classList.remove('on'); };
+  $('#trayBtn').onclick = open; scrim.onclick = close; $('#sx').onclick = close;
+  addEventListener('keydown', e => { if (e.key === 'Escape') { close(); setMenu(false); } });
+  const slots = () => { const out = [], n = new Date(); n.setMinutes(Math.ceil((n.getMinutes() + 25) / 15) * 15); for (let i = 0; i < 4; i++) { out.push(n.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })); n.setMinutes(n.getMinutes() + 30); } return out; };
+  let branch = 'Maginhawa';
+  function paint() {
+    const sb = $('#sb'), sf = $('#sf'), items = Object.entries(tray).filter(([, q]) => q > 0);
+    if (step === 0) {
+      $('#sTitle').textContent = 'Your tray';
+      if (!items.length) { sb.innerHTML = '<p style="color:var(--mute);text-align:center;padding:30px 0">Your tray is empty. Add something masarap.</p>'; sf.innerHTML = '<button class="btn" id="browse">See the menu</button>'; return; }
+      const ss = slots(); slot = slot && ss.includes(slot) ? slot : ss[0];
+      sb.innerHTML = items.map(([k, q]) => { const d = D.find(x => x[0] === k); return `<div class="li"><b>${d[1]}</b><span class="q"><button data-q="${k}" data-d="-1" aria-label="Less">−</button>${q}<button data-q="${k}" data-d="1" aria-label="More">+</button></span><span>${peso(d[3] * q)}</span></div>`; }).join('') +
+        `<div class="seg"><button data-m="pick" aria-pressed="${mode === 'pick'}">Pick-up</button><button data-m="dine" aria-pressed="${mode === 'dine'}">Delivery</button></div>` +
+        (mode === 'pick' ? `<div><span class="lb">Branch</span><div class="field"><select id="br" aria-label="Branch"><option${branch === 'Maginhawa' ? ' selected' : ''}>Maginhawa</option><option${branch === 'Kapitolyo' ? ' selected' : ''}>Kapitolyo</option><option${branch === 'BGC' ? ' selected' : ''}>BGC</option></select></div></div><div><span class="lb">Ready by</span><div class="chips">${ss.map(t => `<button data-s="${t}" aria-pressed="${t === slot}">${t}</button>`).join('')}</div></div>`
+          : `<div class="field"><span class="lb" style="margin:0">Delivery through our partners</span><div class="dlv"><a href="#" style="background:#D70F64" data-demo="Opens Foodpanda with your tray.">foodpanda</a><a href="#" style="background:#00B14F" data-demo="Opens GrabFood with your tray.">GrabFood</a></div></div>`);
+      sf.innerHTML = `<div class="tt b"><span>Total</span><span>${peso(sub())}</span></div>` + (mode === 'pick' ? `<button class="btn dk" id="pay">Pay with GCash / Maya / card</button>` : '');
+    } else if (step === 1) {
+      $('#sTitle').textContent = 'Paying…';
+      sb.innerHTML = '<p style="text-align:center;padding:40px 0;color:var(--mute)">Opening a secure payment link…</p>'; sf.innerHTML = '';
+      setTimeout(() => { step = 2; paint(); }, 1100);
+    } else {
+      $('#sTitle').textContent = 'Salamat!';
+      sb.innerHTML = `<div class="done" data-print><span class="lb">Your order number</span><div class="n">#0${428 + Math.floor(Math.random() * 40)}</div><p>Ready at <b>${slot}</b> · ${branch} branch.<br>We'll text you when it's on the counter.</p><p style="font-size:13px;color:var(--mute)">Concept only: nothing was paid or sent.</p></div>`;
+      sf.innerHTML = '<button class="btn" id="again">Back to the menu</button>';
+    }
+  }
+  $('#sb').addEventListener('change', e => { if (e.target.id === 'br') branch = e.target.value; });
+  $('#sb').addEventListener('click', e => { const q = e.target.closest('[data-q]'), m = e.target.closest('[data-m]'), s = e.target.closest('[data-s]');
+    if (q) { tray[q.dataset.q] = Math.max(0, tray[q.dataset.q] + +q.dataset.d); count(); label(q.dataset.q); paint(); }
+    if (m) { mode = m.dataset.m; paint(); } if (s) { slot = s.dataset.s; paint(); } });
+  $('#sf').addEventListener('click', e => { if (e.target.closest('#browse')) { close(); location.hash = 'menu'; } if (e.target.closest('#pay')) { branch = $('#br') ? $('#br').value : branch; step = 1; paint(); }
+    if (e.target.closest('#again')) { Object.keys(tray).forEach(k => { delete tray[k]; label(k); }); count(); close(); } });
+  // reservations
+  let g = 4, day = 0, time = '';
+  const days = [...Array(5)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-PH', { weekday: 'short', day: 'numeric' }); });
+  const paintR = () => { $('#gN').textContent = g + (g === 1 ? ' guest' : ' guests');
+    $('#days').innerHTML = days.map((d, i) => `<button data-d="${i}" aria-pressed="${i === day}">${d}</button>`).join('');
+    const T = ['11:30 AM', '12:30 PM', '1:30 PM', '6:00 PM', '7:00 PM', '8:00 PM'];
+    $('#times').innerHTML = T.map((t, i) => { const full = (i + day * 2 + (g > 6 ? 1 : 0)) % 4 === 0; return `<button data-t="${t}" ${full ? 'disabled' : ''} aria-pressed="${t === time}">${t}</button>`; }).join(''); };
+  $('#gm').onclick = () => { g = Math.max(1, g - 1); paintR(); }; $('#gp').onclick = () => { g = Math.min(20, g + 1); paintR(); };
+  $('#days').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { day = +b.dataset.d; time = ''; paintR(); } };
+  $('#times').onclick = e => { const b = e.target.closest('[data-t]'); if (b && !b.disabled) { time = b.dataset.t; paintR(); } };
+  $('#resBtn').onclick = () => { if (!time) return ctrlDemo('Pick a time first.'); if (!$('#rName').value.trim() || $('#rMob').value.replace(/\D/g, '').length < 10) return ctrlDemo('Add your name and an 11-digit mobile number.');
+    ctrlDemo(`Table for ${g}, ${days[day]} at ${time}. On the real site the branch confirms by SMS. (Concept: nothing was sent.)`); };
+  paintR();
+  document.addEventListener('click', e => { const a = e.target.closest('[data-demo]'); if (a) { e.preventDefault(); ctrlDemo(a.dataset.demo + ' (Concept)'); } });
+})();
+  document.addEventListener('scratched', () => ctrlDemo('Deal unlocked! On the real site it would be saved to your tray. (Sample promo.)'));
+</script>
+<script src="assets/wordmark.js" defer></script>
+</body>
+</html>
